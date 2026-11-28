@@ -39,7 +39,7 @@ def get_level_1():
         # Tronco cortado neutro (ponto seguro antes do fosso de espinhos)
         Platform(1330, 535, 140, 125, world=None),
 
-        # Galhos alternados sobre o fosso (distância horizontal <= 95px entre eles)
+        # Galhos alternados sobre o fosso (distância horizontal <= 95 de largua(px) entre eles)
         Platform(1535, 445, 130, 28, world=WORLD_LIGHT),   # 1º galho (Luz)
         Platform(1730, 365, 130, 28, world=WORLD_SHADOW),  # 2º galho mais alto (Sombra)
         Platform(1925, 435, 130, 28, world=WORLD_LIGHT),   # 3º galho de descida (Luz)
@@ -51,12 +51,12 @@ def get_level_1():
         # Base do tronco milenar (neutro nos dois mundos)
         Platform(2290, 540, 120, 120, world=None),
 
-        # Galhos em zigue-zague subindo o tronco (todos com <= 120px de vão)
+        # Galhos em zigue-zague subindo o tronco (todos com <= 120 de largura(px) de vão)
         Platform(2455, 445, 130, 28, world=WORLD_LIGHT),   # Galho 1 (direita)
         Platform(2645, 355, 130, 28, world=WORLD_SHADOW),  # Galho 2 (mais à direita)
         Platform(2455, 275, 130, 28, world=WORLD_LIGHT),   # Galho 3 (volta à esquerda)
 
-        # Copa / Santuário Final (Sombra): vão de apenas 120px a partir do Galho 3
+        # Copa / Santuário Final (Sombra): vão de apenas 120 de largura(px) a partir do Galho 3
         Platform(2705, 235, 265, 32, world=WORLD_SHADOW),
     ]
 
@@ -90,7 +90,7 @@ def get_level_1():
         # Guarda da raiz da Grande Árvore
         Enemy(2520, ground_y - ENEMY_SIZE, 2420, 2960, world=WORLD_SHADOW),
 
-        # Guarda da Copa Final (patrulha só a metade direita, deixando 115px livres para pousar)
+        # Guarda da Copa Final (patrulha só a metade direita, deixando 115 de largura(px) livres para pousar)
         Enemy(2840, 235 - ENEMY_SIZE, 2820, 2960, world=WORLD_SHADOW),
     ]
 
