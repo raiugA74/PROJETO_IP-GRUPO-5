@@ -1,5 +1,5 @@
 from constants import (
-    SCREEN_WIDTH, SCREEN_HEIGHT, PLAYER_SIZE, ENEMY_SIZE,
+    LEVEL_WIDTH, SCREEN_HEIGHT, PLAYER_SIZE, ENEMY_SIZE,
     WORLD_LIGHT, WORLD_SHADOW
 )
 from classes.game_object import Platform
@@ -9,55 +9,89 @@ from classes.enemy import Enemy
 
 def get_level_1():
     ground_height = 60
-    ground_y = SCREEN_HEIGHT - ground_height  # y = 660 (alinha com a grama da arte)
+    ground_y = SCREEN_HEIGHT - ground_height  # y = 660 (solo da floresta)
 
-    # Nasce no canto esquerdo, em cima do chão
+    # Nasce no canto esquerdo, na entrada da floresta
     player_spawn = (130, ground_y - PLAYER_SIZE)
 
     platforms = [
-        # --- CHÃO PRINCIPAL (Aparece na Luz e na Sombra) ---
-        Platform(0, ground_y, SCREEN_WIDTH, ground_height, world=None),
+        # --- CHÃO PRINCIPAL E MONTANHAS INICIAIS (Aparecem na Luz e na Sombra) ---
+        Platform(0, ground_y, LEVEL_WIDTH, ground_height, world=None),
+        Platform(190, 560, 145, 100, world=None),   # Rocha baixa esquerda (nos dois mundos)
+        Platform(0, 445, 110, 215, world=None),     # Barranco alto esquerdo (nos dois mundos)
 
-        # MUNDO DA LUZ 
-        # 1. Barranco baixo esquerdo (encaixa na pedra da arte)
-        Platform(190, 560, 145, 100, world=WORLD_LIGHT),
-        # 2. Barranco alto esquerdo (canto superior esquerdo - bom para cristal difícil)
-        Platform(0, 445, 110, 215, world=WORLD_LIGHT),
-        # 3. Ilha flutuante centro-esquerda (livre de inimigo para dar impulso no pulo)
-        Platform(415, 470, 130, 28, world=WORLD_LIGHT),
-        # 4. Ilha flutuante centro-direita (ponto mais alto da fase)
-        Platform(770, 315, 135, 28, world=WORLD_LIGHT),
-        # 5. Degrau alto direito (obriga troca Luz -> Sombra para alcançar a plataforma 7)
-        Platform(1010, 365, 115, 28, world=WORLD_LIGHT),
+        # =====================================================================
+        # ATO 1: CLAREIRA INICIAL E ROCHAS ANTIGAS
+        # =====================================================================
+        # MUNDO DA LUZ
+        Platform(415, 470, 130, 28, world=WORLD_LIGHT),    # Galho baixo centro-esquerda
+        Platform(770, 315, 135, 28, world=WORLD_LIGHT),    # Galho alto centro-direita
+        Platform(1010, 365, 115, 28, world=WORLD_LIGHT),   # Ramo elevado direito
 
-        # MUNDO DA SOMBRA 
-        # 6. Ponte flutuante central (liga as duas ilhas de Luz)
-        Platform(590, 390, 130, 28, world=WORLD_SHADOW),
-        # 7. Plataforma flutuante direita (ponto intermediário com bom espaço de pouso)
-        Platform(910, 460, 130, 28, world=WORLD_SHADOW),
-        # 8. Barranco baixo direito (encaixa na pedra da área roxa da arte)
-        Platform(1095, 555, 185, 105, world=WORLD_SHADOW),
+        # MUNDO DA SOMBRA
+        Platform(590, 390, 130, 28, world=WORLD_SHADOW),   # Ponte de cipós central
+        Platform(910, 460, 130, 28, world=WORLD_SHADOW),   # Galho sombrio direito
+        Platform(1095, 555, 185, 105, world=WORLD_SHADOW), # Rocha roxa da transição
+
+        # =====================================================================
+        # ATO 2: VALE DOS ESPINHOS E GALHOS SUSPENSOS
+        # =====================================================================
+        # Tronco cortado neutro (ponto seguro antes do fosso de espinhos)
+        Platform(1330, 535, 140, 125, world=None),
+
+        # Galhos alternados sobre o fosso (distância horizontal <= 95 de largua(px) entre eles)
+        Platform(1535, 445, 130, 28, world=WORLD_LIGHT),   # 1º galho (Luz)
+        Platform(1730, 365, 130, 28, world=WORLD_SHADOW),  # 2º galho mais alto (Sombra)
+        Platform(1925, 435, 130, 28, world=WORLD_LIGHT),   # 3º galho de descida (Luz)
+        Platform(2100, 515, 135, 28, world=WORLD_SHADOW),  # 4º galho de saída (Sombra)
+
+        # =====================================================================
+        # ATO 3: SUBIDA PELA GRANDE ÁRVORE ÉLFICA
+        # =====================================================================
+        # Base do tronco milenar (neutro nos dois mundos)
+        Platform(2290, 540, 120, 120, world=None),
+
+        # Galhos em zigue-zague subindo o tronco (todos com <= 120 de largura(px) de vão)
+        Platform(2455, 445, 130, 28, world=WORLD_LIGHT),   # Galho 1 (direita)
+        Platform(2645, 355, 130, 28, world=WORLD_SHADOW),  # Galho 2 (mais à direita)
+        Platform(2455, 275, 130, 28, world=WORLD_LIGHT),   # Galho 3 (volta à esquerda)
+
+        # Copa / Santuário Final (Sombra): vão de apenas 120 de largura(px) a partir do Galho 3
+        Platform(2705, 235, 265, 32, world=WORLD_SHADOW),
     ]
 
     collectibles = []
 
     enemies = [
-        #     ESPINHOS NO CHÃO (Espaçados para dar área segura entre eles) 
+        # --- ATO 1: ESPINHOS E GUARDAS DA CLAREIRA ---
         Hazard(450, ground_y - 20, 48, 20, world=WORLD_LIGHT),
         Hazard(640, ground_y - 20, 48, 20, world=WORLD_SHADOW),
         Hazard(810, ground_y - 20, 48, 20, world=WORLD_LIGHT),
-
-        #     ESPINHOS EM PLATAFORMAS (Posicionados no fundo, deixando a entrada livre) 
-        # Espinho na ponta direita da ilha mais alta (deixa 95px livres à esquerda para pousar)
         Hazard(865, 315 - 20, 36, 20, world=WORLD_LIGHT),
-        # Espinho bem no canto direito do barranco roxo (deixa 130px livres na entrada)
         Hazard(1225, 555 - 20, 45, 20, world=WORLD_SHADOW),
 
-        #     INIMIGOS DE PATRULHA (Apenas no chão, com rotas amplas) 
-        # Patrulha da Luz no chão central
         Enemy(370, ground_y - ENEMY_SIZE, 345, 730, world=WORLD_LIGHT),
-        # Patrulha da Sombra no chão centro-direito (para antes do barranco)
         Enemy(750, ground_y - ENEMY_SIZE, 700, 1065, world=WORLD_SHADOW),
+
+        # --- ATO 2: FOSSO DE RAÍZES ESPINHOSAS ---
+        Hazard(1500, ground_y - 20, 180, 20, world=WORLD_LIGHT),
+        Hazard(1680, ground_y - 20, 180, 20, world=WORLD_SHADOW),
+        Hazard(1860, ground_y - 20, 180, 20, world=WORLD_LIGHT),
+        Hazard(2040, ground_y - 20, 180, 20, world=WORLD_SHADOW),
+
+        # Patrulha na clareira após o fosso
+        Enemy(2110, ground_y - ENEMY_SIZE, 2050, 2280, world=WORLD_LIGHT),
+
+        # --- ATO 3: DEFESA DA GRANDE ÁRVORE ---
+        Hazard(2480, ground_y - 20, 60, 20, world=WORLD_SHADOW),
+        Hazard(2680, ground_y - 20, 60, 20, world=WORLD_LIGHT),
+        Hazard(2860, ground_y - 20, 60, 20, world=WORLD_SHADOW),
+
+        # Guarda da raiz da Grande Árvore
+        Enemy(2520, ground_y - ENEMY_SIZE, 2420, 2960, world=WORLD_SHADOW),
+
+        # Guarda da Copa Final (patrulha só a metade direita, deixando 115 de largura(px) livres para pousar)
+        Enemy(2840, 235 - ENEMY_SIZE, 2820, 2960, world=WORLD_SHADOW),
     ]
 
     return {

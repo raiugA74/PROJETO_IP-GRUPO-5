@@ -1,6 +1,6 @@
 import pygame
 from constants import (PLAYER_SIZE, PLAYER_SPEED, PLAYER_COLOR,
-                       SCREEN_WIDTH, SCREEN_HEIGHT,
+                       LEVEL_WIDTH, LEVEL_HEIGHT,
                        GRAVITY, JUMP_FORCE, MAX_FALL_SPEED, JUMP_CUT)
 
 
@@ -73,11 +73,11 @@ class Player:
                     self.rect.top = platform.rect.bottom
                 self.vel_y = 0          # para de subir ou de cair
 
-    def keep_inside_screen(self):     # função do limite de tela
-        tamanho_tela = pygame.Rect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT)
-        self.rect.clamp_ip(tamanho_tela)
+    def keep_inside_screen(self):     # função do limite do mapa inteiro
+        tamanho_mapa = pygame.Rect(0, 0, LEVEL_WIDTH, LEVEL_HEIGHT)
+        self.rect.clamp_ip(tamanho_mapa)
 
-        if self.rect.bottom >= SCREEN_HEIGHT:   # tocou o chão ai pode pular
+        if self.rect.bottom >= LEVEL_HEIGHT:   # tocou o chão do mapa ai pode pular
             self.vel_y = 0
             self.on_ground = True
 
