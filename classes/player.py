@@ -1,7 +1,8 @@
 import pygame
 from constants import (PLAYER_SIZE, PLAYER_SPEED, PLAYER_COLOR,
                        LEVEL_WIDTH, LEVEL_HEIGHT,
-                       GRAVITY, JUMP_FORCE, MAX_FALL_SPEED, JUMP_CUT)
+                       GRAVITY, JUMP_FORCE, MAX_FALL_SPEED, JUMP_CUT,
+                       PLAYER_LIVES, INVULN_FRAMES)
 
 
 class Player:
@@ -12,6 +13,11 @@ class Player:
         self.vel_y = 0            # velocidade vertical (positivo = descendo)
         self.on_ground = False    # True quando está pisando em algo
         self.coyote_timer = 0.5
+        # vidas e dano
+        self.vidas = PLAYER_LIVES                         # vidas restantes
+        self.hits = 0                                     # quantas vezes tomou dano
+        self.hit_timer = 0                                # frames de invulnerabilidade restantes
+        self.respawn_point = (self.rect.x, self.rect.y)   # onde o jogador renasce
 
     def update(self, keys, platforms, current_world):
         # Atualiza o jogador em um quadro, sempre nesta ordem.   
@@ -87,6 +93,37 @@ class Player:
         if self.rect.bottom >= LEVEL_HEIGHT:   # tocou o chão do mapa ai pode pular
             self.vel_y = 0
             self.on_ground = True
+
+    def atualizar_invulnerabilidade(self):
+        if self.hit_timer > 0:   # se ainda está no tempo de espera...
+            self.hit_timer -= 1  # diminui 1 por quadro (60 = 1 segundo)
+
+    def invulneravel(self):
+        return self.hit_timer > 0  # True enquanto o tempo de espera não acabou
+
+    def tomar_dano(self):
+        self.hits += 1             # conta 1 dano
+        self.vidas -= 1            # perde 1 vida
+        return self.vidas > 0      # True se ainda tem vidas, False se acabaram
+
+    def respawnar(self):
+        # leva o jogador de volta ao ponto de respawn, sem perder o progresso
+        self.rect.x, self.rect.y = self.respawn_point
+        self.vel_y = 0                  # zera a velocidade de queda
+        self.hit_timer = INVULN_FRAMES  # invulnerável por um tempo logo após renascer
+
+    def reiniciar_vidas(self):
+        # usado ao começar uma partida nova
+        self.vidas = PLAYER_LIVES  # vidas voltam ao máximo
+        self.hits = 0              # zera o contador de danos
+
+    def preso_no_mundo(self, plataformas, mundo):
+        # só morre se estiver totalmente dentro de um bloco grande (engolido por ele)
+        corpo = self.rect.inflate(-8, -8)  # tolerância: ~4 px de folga em cada lado
+        for p in plataformas:              # passa por cada plataforma da fase
+            if p.is_solid(mundo) and p.rect.contains(corpo):  # sólida no mundo novo e contém o jogador inteiro
+                return True                # engolido pelo bloco
+        return False                       # não está dentro de nenhum bloco
 
     def draw(self, screen):                             # desenha o jogador na tela
         pygame.draw.rect(screen, self.color, self.rect)

@@ -3,7 +3,7 @@ import pygame
 from constants import (
     SCREEN_WIDTH, SCREEN_HEIGHT, FPS, WINDOW_TITLE,
     WORLD_LIGHT, WORLD_SHADOW, BG_LIGHT, BG_SHADOW,
-    PLAYER_LIGHT, PLAYER_SHADOW, PLAYER_LIVES, INVULN_FRAMES,
+    PLAYER_LIGHT, PLAYER_SHADOW,
     LEVEL_WIDTH, LEVEL_HEIGHT
 )
 from classes.player import Player                    # a classe do jogador
@@ -59,12 +59,6 @@ class Game:
         self.botoes_menu = [self.rect_novo_jogo, self.rect_continuar, self.rect_opcoes, self.rect_sair]
         self.botao_pressionado = None  # botão que está sendo pressionado no momento
 
-        self.hits = 0        # quantas vezes o jogador tomou dano (contador de teste)
-        self.hit_timer = 0   # cronômetro pra não contar dano 60 vezes por segundo
-
-        self.vidas = PLAYER_LIVES                     # vidas restantes
-        self.respawn_point = self.level.player_spawn  # onde o jogador renasce
-
         self.particulas_menu = []  # cada item: [x, y, vx, vy, alpha]
 
         self.running = True
@@ -82,20 +76,23 @@ class Game:
 
     def respawnar(self):
         # leva o jogador de volta ao ponto de respawn, sem perder o progresso
-        self.player.rect.x, self.player.rect.y = self.respawn_point
-        self.player.vel_y = 0                   # zera a velocidade de queda
-        self.current_world = WORLD_LIGHT        # volta ao mundo da Luz
-        self.hit_timer = INVULN_FRAMES          # invulnerável por um tempo logo após renascer
-        self.animador.olhando_esquerda = False  # renasce olhando para a direita, no sentido da fase até então
-        self.animador.ultimo_x = self.player.rect.x  # o teleporte não conta como "andou para a esquerda"
+        self.player.respawnar()                        # posição, velocidade de queda e invulnerabilidade
+        self.current_world = WORLD_LIGHT               # volta ao mundo da Luz
+        self.animador.olhando_esquerda = False         # renasce olhando para a direita, no sentido da fase até então
+        self.animador.ultimo_x = self.player.rect.x    # o teleporte não conta como "andou para a esquerda"
         self.camera.update(self.player.rect, suave=False)
+
+    def perder_vida(self):
+        if self.player.tomar_dano():   # perde 1 vida e vê se ainda restam
+            self.respawnar()           # volta ao ponto de respawn
+        else:
+            self.estado = "game_over"  # fim de jogo quando acabarem as vidas
 
     def reiniciar_partida(self):
         # começa tudo do zero: vidas, danos e posição
-        self.vidas = PLAYER_LIVES
-        self.hits = 0
+        self.player.reiniciar_vidas()                        # vidas e danos voltam ao início
         self.reiniciar_coletaveis()
-        self.respawn_point = self.level.player_spawn
+        self.player.respawn_point = self.level.player_spawn  # onde o jogador renasce
         self.respawnar()
         self.estado = "jogo"
 
@@ -128,10 +125,11 @@ class Game:
                 self.running = False
             if event.type == pygame.KEYDOWN:  # detecta quando uma tecla é pressionada
                 if event.key == pygame.K_SPACE:  # alterna o mundo ao apertar ESPAÇO
-                    if self.current_world == WORLD_LIGHT:  # se o mundo atual é o da Luz, muda para o da Sombra
-                        self.current_world = WORLD_SHADOW
+                    novo = WORLD_SHADOW if self.current_world == WORLD_LIGHT else WORLD_LIGHT  # mundo para onde vai
+                    if self.player.preso_no_mundo(self.level.platforms, novo):  # engolido por um bloco grande?
+                        self.perder_vida()           # trocou de mundo dentro de um bloco
                     else:
-                        self.current_world = WORLD_LIGHT   # alterna para o mundo da Luz
+                        self.current_world = novo    # troca de mundo normalmente
                 elif event.key == pygame.K_ESCAPE:  # abre as opções ao apertar ESC
                     self.som_clique.play()
                     self.estado_anterior = "jogo"
@@ -145,18 +143,11 @@ class Game:
         for enemy in self.level.enemies:  # passa por cada inimigo e espinho da fase
             enemy.update()                # inimigo dá um passo (espinho não faz nada)
 
-        if self.hit_timer > 0:   # se ainda está no tempo de espera...
-            self.hit_timer -= 1  # ...diminui 1 por quadro (60 = 1 segundo)
+        self.player.atualizar_invulnerabilidade()  # diminui 1 por quadro (60 = 1 segundo)
 
-        tocou = any(e.hits(self.player, self.current_world) for e in self.level.enemies)  # algo perigoso encostou?
-        if tocou and self.hit_timer == 0:  # encostou e já passou o tempo de espera
-            self.hits += 1                 # conta 1 dano / PRECISA CONTAR DANO?
-            self.vidas -= 1                # perde 1 vida
-            # itens reaparecem e o placar zera somente quando o jogador perde as 3 vidas ou reinicia o jogo
-            if self.vidas <= 0:
-                self.estado = "game_over"  # fim de jogo quando acabarem as vidas
-            else:
-                self.respawnar()           # volta ao ponto de respawn
+        tocou = any(e.hits(self.player, self.current_world) for e in self.level.enemies)  # algo perigoso encostou
+        if tocou and not self.player.invulneravel():  # encostou e já passou o tempo de espera
+            self.perder_vida()                      # perde 1 vida, renasce ou fim de jogo
 
         self.camera.update(self.player.rect)  # camera segue o jogador
 
@@ -180,7 +171,7 @@ class Game:
         for enemy in self.level.enemies:                        # passa por cada inimigo e espinho
             enemy.draw(self.mundo_surface, self.current_world)  # desenha no mundo inteiro
 
-        if self.hit_timer == 0 or (self.hit_timer // 5) % 2 == 0:  # pisca enquanto está invulnerável
+        if self.player.hit_timer == 0 or (self.player.hit_timer // 5) % 2 == 0:  # pisca enquanto está invulnerável
             self.animador.draw(self.mundo_surface, self.player)    # desenha o jogador no mundo inteiro
 
         # recorta só a parte que a câmera enxerga (um retângulo do tamanho da tela)
@@ -190,7 +181,7 @@ class Game:
         self.scoreboard.draw(self.screen, self.font)  # placar direto na tela, por isso fica parado (não anda com a câmera)
 
         # vidas no canto direito como contador numérico (talvez três corações representem melhor)
-        texto_vidas = self.font.render(f"Vidas: {self.vidas}", True, (255, 255, 255))
+        texto_vidas = self.font.render(f"Vidas: {self.player.vidas}", True, (255, 255, 255))
         self.screen.blit(texto_vidas, (SCREEN_WIDTH - 140, 10))
 
         pygame.display.flip()
