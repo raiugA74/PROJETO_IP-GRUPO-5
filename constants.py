@@ -7,7 +7,7 @@ PLAYER_SIZE = 32
 PLAYER_SPEED = 5                 # tamanho do player/velocidade/cor
 PLAYER_COLOR = (240, 240, 240)
 PLAYER_LIVES = 3   # quantidade de vidas
-INVULN_FRAMES = 60   # 1 segundo sem levar dano depois de ser atingido
+INVULN_FRAMES = 60   # 1 segundo sem levar dano depois de ser atingido // Agora passa a ser 1 segundo sem levar dano após o respawn
 # Cores do personagem em cada mundo (para contrastar com o fundo)
 PLAYER_LIGHT = (58, 46, 84)     # Jogador escuro no mundo claro (Luz)
 PLAYER_SHADOW = (238, 240, 255) # Jogador claro/branco no mundo escuro (Sombra)
@@ -44,3 +44,6 @@ HAZARD_GHOST_COLOR = (230, 150, 150)  # contorno do espinho quando é do outro m
 ENEMY_COLOR = (160, 30, 30)           # cor do inimigo
 ENEMY_SPEED = 2                       # quantos pixels o inimigo anda por quadro
 ENEMY_SIZE = 32                       # tamanho do inimigo (quadrado)
+
+LEVEL_WIDTH = 3000          # largura da fase em pixels (ajuste para a camera seguir o player)
+LEVEL_HEIGHT = SCREEN_HEIGHT
