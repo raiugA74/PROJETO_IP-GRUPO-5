@@ -1,6 +1,7 @@
 import pygame
 from constants import (HAZARD_COLOR, HAZARD_GHOST_COLOR,
                        WORLD_LIGHT, WORLD_SHADOW)
+from levels.level_art import tema  # desenho no estilo do tema da fase
 
 
 class Hazard:
@@ -28,8 +29,18 @@ class Hazard:
     def draw(self, screen, current_world):
         if self.is_active(current_world):
             # assim como as plataformas, os espinhos só serão vistos no seu determinado mundo
-            pygame.draw.polygon(screen, HAZARD_COLOR, [
-                (self.rect.left, self.rect.bottom),
-                (self.rect.centerx, self.rect.top),
-                (self.rect.right, self.rect.bottom)
-            ])
+            tema.draw_hazard(screen, self, current_world)
+
+class River(Hazard):
+    """Rio mortal: existe nos dois mundos e mata quem encostar (caiu = morreu).
+    Funciona igual a uma fileira de espinhos nos dois mundos, só que desenhado como água."""
+
+    def __init__(self, x, y, width, height):
+        self.rect = pygame.Rect(x, y, width, height)  # área que mata ao encostar
+        self.world = None                             # None = nos dois mundos
+
+    def is_active(self, current_world):
+        return True   # o rio vale na Luz e na Sombra
+
+    def draw(self, screen, current_world):
+        tema.draw_river(screen, self, current_world)  # água animada com margens

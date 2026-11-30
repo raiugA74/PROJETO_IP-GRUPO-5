@@ -3,7 +3,7 @@ from constants import (
     WORLD_LIGHT, WORLD_SHADOW
 )
 from classes.game_object import Platform
-from classes.hazard import Hazard
+from classes.hazard import Hazard, River
 from classes.enemy import Enemy
 from classes.collectible import LightCrystal, DarkCrystal, PenumbraDust
 
@@ -107,11 +107,10 @@ def get_level_1():
         Enemy(2845, 200 - ENEMY_SIZE, 2830, 2960, world=WORLD_SHADOW),
     ]
 
-    # --- ATO 2: FOSSO MORTAL NOS DOIS MUNDOS (x = 1470 até x = 2290) ---
+    # --- ATO 2: RIO MORTAL NOS DOIS MUNDOS (x = 1470 até x = 2290) ---
     # Preenche todo o vão entre o tronco cortado e a Grande Árvore (caiu = morreu)
-    for x_fosso in range(1470, 2290, 41):
-        enemies.append(Hazard(x_fosso, ground_y - 20, 41, 20, world=WORLD_LIGHT))
-        enemies.append(Hazard(x_fosso, ground_y - 20, 41, 20, world=WORLD_SHADOW))
+    # (mesma área que a antiga fileira de espinhos, agora desenhada como um rio)
+    enemies.append(River(1470, ground_y - 20, 2290 - 1470, 20))
 
     return {
         "name": "Floresta dos Elfos",

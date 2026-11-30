@@ -2,6 +2,7 @@ import pygame
 from constants import (COLLECTIBLE_SIZE, COLLECTIBLE_OUTLINE_COLOR,
                        LIGHT_CRYSTAL_COLOR, DARK_CRYSTAL_COLOR,
                        PENUMBRA_DUST_COLOR)
+from levels.level_art import tema  # sprites dos coletáveis
 
 
 class Collectible:
@@ -17,8 +18,8 @@ class Collectible:
         scoreboard.add(self.type_name)
 
     def draw(self, screen):
-        pygame.draw.rect(screen, self.color, self.rect)
-        pygame.draw.rect(screen, COLLECTIBLE_OUTLINE_COLOR, self.rect, 2)
+        # sprite do tipo (cristal de luz, cristal de sombra ou frasco de pó), flutuando e brilhando
+        tema.draw_collectible(screen, self)
 
 
 class LightCrystal(Collectible):

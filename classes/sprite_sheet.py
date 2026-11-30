@@ -2,6 +2,7 @@
 import pygame
 
 PASTA_IMAGENS = "assets/images/"
+ESCALA_SPRITE_JOGADOR = 1.44  # tamanho do desenho do jogador (1.44 = 20% + 20% maior)
 
 
 def load_image(caminho):
@@ -103,9 +104,14 @@ class PlayerAnimator:
 
     def criar_animacoes(self, folha):
         animacoes = {}
-        animacoes["parado"] = Animation(folha.get_row(0, 4), 10)
-        animacoes["andando"] = Animation(folha.get_row(1, 6), 5)
+        animacoes["parado"] = Animation(self.aumentar(folha.get_row(0, 4)), 10)
+        animacoes["andando"] = Animation(self.aumentar(folha.get_row(1, 6)), 5)
         return animacoes
+
+    def aumentar(self, quadros):
+        # desenha o boneco maior (32 -> 46 px); a colisão do jogador continua com o tamanho original
+        tamanho = round(32 * ESCALA_SPRITE_JOGADOR)
+        return [pygame.transform.scale(q, (tamanho, tamanho)) for q in quadros]
 
     def update(self, player, mundo_atual):
         self.mundo = mundo_atual
