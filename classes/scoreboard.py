@@ -7,6 +7,10 @@ class Scoreboard:
     def add(self, type_name):   # conta a quantidade de coletaveis somando 1 ao que foi coletado
         self.counts[type_name] += 1
 
+    def reset(self):   # zera a contagem de todos os tipos
+        for name in self.counts:
+            self.counts[name] = 0
+
     def draw(self, screen, font):    # mostra os coletaveis na tela   # Escreve uma linha por tipo, de cima para baixo, no canto da tela.
         y = 10
         for name, amount in self.counts.items():

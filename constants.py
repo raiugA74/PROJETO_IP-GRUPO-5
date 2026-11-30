@@ -47,3 +47,10 @@ ENEMY_SIZE = 32                       # tamanho do inimigo (quadrado)
 
 LEVEL_WIDTH = 3000          # largura da fase em pixels (ajuste para a camera seguir o player)
 LEVEL_HEIGHT = SCREEN_HEIGHT
+
+
+# Coletáveis
+LIGHT_CRYSTAL_COLOR = (0, 190, 255)
+DARK_CRYSTAL_COLOR = (210, 50, 190)
+PENUMBRA_DUST_COLOR = (140, 220, 120)
+COLLECTIBLE_OUTLINE_COLOR = (0, 0, 0)   # contorno para aparecer nos dois mundos
