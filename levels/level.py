@@ -23,6 +23,14 @@ class Level:
         else:
             return False
 
+    def reset_collectibles(self):
+        # recria os coletáveis da fase (usado quando o jogador morre ou dá game over)
+        if self.level_number == 1:
+            data = get_level_1()
+        else:
+            data = get_level_1()  # Depois adicionamos get_level_2() e get_level_3()
+        self.collectibles = data["collectibles"]
+
     def draw(self, screen, current_world):
         for platform in self.platforms:
             platform.draw(screen, current_world)
