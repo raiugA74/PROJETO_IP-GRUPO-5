@@ -152,7 +152,7 @@ class Game:
         if tocou and self.hit_timer == 0:  # encostou e já passou o tempo de espera
             self.hits += 1                 # conta 1 dano / PRECISA CONTAR DANO?
             self.vidas -= 1                # perde 1 vida
-            self.reiniciar_coletaveis()    # itens reaparecem e o placar zera
+            # itens reaparecem e o placar zera somente quando o jogador perde as 3 vidas ou reinicia o jogo
             if self.vidas <= 0:
                 self.estado = "game_over"  # fim de jogo quando acabarem as vidas
             else:

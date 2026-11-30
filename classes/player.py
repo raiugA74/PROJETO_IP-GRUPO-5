@@ -11,6 +11,7 @@ class Player:
         self.color = PLAYER_COLOR
         self.vel_y = 0            # velocidade vertical (positivo = descendo)
         self.on_ground = False    # True quando está pisando em algo
+        self.coyote_timer = 0.5
 
     def update(self, keys, platforms, current_world):
         # Atualiza o jogador em um quadro, sempre nesta ordem.   
@@ -49,8 +50,14 @@ class Player:
         pressing_jump = keys[pygame.K_UP] or keys[pygame.K_w]
 
         # Pulo: só começa se estava no chão (evita pulo infinito no ar)
-        if pressing_jump and self.on_ground:
+        if pressing_jump and (self.on_ground or self.coyote_timer > 0):
             self.vel_y = JUMP_FORCE
+            self.coyote_timer = 0
+
+        if not self.on_ground:
+            self.coyote_timer -= 0.1
+        else: # significa que ele está no chão
+            self.coyote_timer = 0.5
 
         # Pulo variável: soltou a tecla enquanto ainda subia, então o pulo fica incompleto(menor).
         # Toque rápido dá um pulo baixo, segurar dá o pulo completo.
