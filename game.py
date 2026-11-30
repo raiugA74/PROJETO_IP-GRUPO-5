@@ -172,7 +172,7 @@ class Game:
 
         # 4. Desenhar
         self.mundo_surface.fill(bg_color)                        # pinta o fundo no "mundo inteiro" (3000 px), não só na tela
-        self.level.draw(self.mundo_surface, self.current_world)  # desenha as plataformas no mundo inteiro
+        self.level.draw(self.mundo_surface, self.current_world, self.camera.x)  # fundo (segue a câmera) e plataformas
 
         for item in self.level.collectibles:  # desenha os coletáveis no mundo inteiro
             item.draw(self.mundo_surface)

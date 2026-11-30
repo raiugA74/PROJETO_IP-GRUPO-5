@@ -1,6 +1,7 @@
 import pygame
 from constants import (ENEMY_COLOR, ENEMY_SPEED, ENEMY_SIZE,
                        WORLD_LIGHT, WORLD_SHADOW)
+from levels.level_art import tema  # desenho no estilo do tema da fase
 
 
 class Enemy:
@@ -31,4 +32,4 @@ class Enemy:
 
     def draw(self, screen, current_world):
         if self.is_active(current_world):
-            pygame.draw.rect(screen, ENEMY_COLOR, self.rect)  # só aparece no mundo dele
+            tema.draw_enemy(screen, self, current_world)  # só aparece no mundo dele
