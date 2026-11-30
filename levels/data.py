@@ -5,6 +5,7 @@ from constants import (
 from classes.game_object import Platform
 from classes.hazard import Hazard
 from classes.enemy import Enemy
+from classes.collectible import LightCrystal, DarkCrystal, PenumbraDust
 
 
 def get_level_1():
@@ -60,7 +61,27 @@ def get_level_1():
         Platform(2705, 235, 265, 32, world=WORLD_SHADOW),
     ]
 
-    collectibles = []
+    collectibles = [
+        # x = esquerda da plataforma + metade da largura - 12 | y = topo da plataforma - 34
+
+        # Cristais de LUZ: só sobre plataformas do mundo da Luz
+        LightCrystal(468, 436),      # galho baixo
+        LightCrystal(825, 281),      # galho alto
+        LightCrystal(1588, 411),     # 1º galho do fosso
+        LightCrystal(2508, 411),     # galho 1 da grande árvore
+
+        # Cristais de SOMBRA: só sobre plataformas do mundo da Sombra
+        DarkCrystal(643, 356),       # ponte de cipós
+        DarkCrystal(1783, 331),      # 2º galho do fosso
+        DarkCrystal(2698, 321),      # galho 2 da grande árvore
+        DarkCrystal(2825, 201),      # copa final
+
+        # Pó de penumbra: só sobre plataformas neutras (existem nos dois mundos)
+        PenumbraDust(43, 411),       # barranco alto esquerdo
+        PenumbraDust(250, 526),      # rocha baixa esquerda
+        PenumbraDust(1388, 501),     # tronco cortado
+        PenumbraDust(2338, 506),     # base da grande árvore
+    ]
 
     enemies = [
         # --- ATO 1: ESPINHOS E GUARDAS DA CLAREIRA ---
