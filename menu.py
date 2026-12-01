@@ -7,7 +7,6 @@ import os
 from constants import SCREEN_WIDTH, FPS  # Largura da tela e taxa de quadros por segundo
 from save_manager import salvar_jogo, carregar_jogo  # Funções de salvar e carregar progresso
 
-
 def desenhar_hover_menu(tela, lista_botoes, mouse_pos, particulas):  # Desenha efeitos de hover nos botões do menu
     tempo_ms = pygame.time.get_ticks()  # Tempo decorrido desde o início do pygame (em ms)
     pulso = int((math.sin(tempo_ms * 0.008) + 1) * 20)  # Valor oscilante para pulsar o brilho
@@ -57,7 +56,6 @@ def desenhar_hover_menu(tela, lista_botoes, mouse_pos, particulas):  # Desenha e
     else:  # Se não há botão em hover
         particulas.clear()  # Limpa partículas restantes
 
-
 def tela_menu(game):  # Renderiza e controla a tela inicial do menu
     game.screen.blit(game.menu_image, (0, 0))  # Desenha imagem de fundo do menu
     mouse_pos = pygame.mouse.get_pos()  # Pega posição atual do mouse
@@ -100,7 +98,6 @@ def tela_menu(game):  # Renderiza e controla a tela inicial do menu
             game.botao_pressionado = None  # Reseta botão pressionado ao soltar
 
     pygame.display.flip()  # Atualiza a tela
-
 
 # 4. Tela de opções
 def tela_opcoes(game):  # Renderiza e controla a tela de opções
@@ -172,7 +169,6 @@ def tela_opcoes(game):  # Renderiza e controla a tela de opções
 
     pygame.display.flip()  # Atualiza tela
 
-
 def tela_som(game):  # Renderiza e controla configurações de áudio
     mouse_pos = pygame.mouse.get_pos()  # Posição atual do mouse
     game.screen.fill((0, 0, 0))  # Preenche fundo com preto
@@ -243,9 +239,7 @@ def tela_som(game):  # Renderiza e controla configurações de áudio
 
     pygame.display.flip()  # Atualiza tela
 
-
 CAMINHO_CONTROLES = os.path.join("save", "controles.json")  # Caminho do arquivo onde os controles são salvos
-
 
 def salvar_controles(game):  # Salva os binds configurados em JSON
     os.makedirs(os.path.dirname(CAMINHO_CONTROLES), exist_ok=True)  # Cria pasta "save" se não existir
@@ -255,7 +249,6 @@ def salvar_controles(game):  # Salva os binds configurados em JSON
             dados[chave] = [bind[0], int(bind[1])]  # Converte tupla para lista no JSON
     with open(CAMINHO_CONTROLES, "w", encoding="utf-8") as f:  # Abre arquivo para escrita
         json.dump(dados, f, indent=2)  # Escreve JSON formatado
-
 
 def carregar_controles(game):  # Carrega os binds salvos do arquivo JSON
     if not os.path.exists(CAMINHO_CONTROLES):  # Se o arquivo não existe, não faz nada
@@ -268,7 +261,6 @@ def carregar_controles(game):  # Carrega os binds salvos do arquivo JSON
                 game.binds[chave] = (valor[0], int(valor[1]))  # Restaura bind como tupla
     except (OSError, ValueError, TypeError):  # Ignora falhas de arquivo ou formato inválido
         pass  # Mantém binds atuais/padrão
-
 
 def _garantir_binds_controle(game):  # Garante que todas as ações tenham bind válido
     carregar_controles(game)  # Carrega binds salvos se existirem
@@ -293,7 +285,6 @@ def _garantir_binds_controle(game):  # Garante que todas as ações tenham bind 
     if not hasattr(game, "acao_bindando"):  # Garante existência do atributo de rebind
         game.acao_bindando = None  # Nenhuma ação aguardando tecla no início
 
-
 def _formatar_bind(bind):  # Converte um bind (tipo, código) em texto legível
     tipo, codigo = bind  # Separa tipo e código
     if tipo == "mouse":  # Se for botão de mouse
@@ -306,7 +297,6 @@ def _formatar_bind(bind):  # Converte um bind (tipo, código) em texto legível
         }
         return nomes_mouse.get(codigo, f"MOUSE BTN {codigo}")  # Retorna nome ou fallback genérico
     return pygame.key.name(codigo).upper()  # Retorna nome da tecla em maiúsculo
-
 
 def tela_controle(game):  # Renderiza e controla a tela de configuração de teclas/botões
     _garantir_binds_controle(game)  # Garante binds carregados e válidos
@@ -394,7 +384,6 @@ def tela_controle(game):  # Renderiza e controla a tela de configuração de tec
                     game.acao_bindando = None  # Cancela modo de captura
 
     pygame.display.flip()  # Atualiza tela
-
 
 # para tela de game over com opções de continuar ou voltar ao menu
 def tela_game_over(game):  # Renderiza e controla a tela de Game Over

@@ -16,7 +16,6 @@ from audio import AudioManager                       # sons do jogo
 import menu  # Módulo das telas de menu, opções, som, controle e game over
 from save_manager import salvar_jogo  # Função para salvar o progresso do jogo
 
-
 def bind_pressionado(bind, keys=None, mouse_pressed=None, evento=None):  # Verifica se uma ação (tecla/mouse) foi ativada
     if not (isinstance(bind, tuple) and len(bind) == 2):  # Garante que o bind seja uma tupla (tipo, código)
         return False  # Retorna falso se o formato for inválido
@@ -39,7 +38,6 @@ def bind_pressionado(bind, keys=None, mouse_pressed=None, evento=None):  # Verif
             return bool(mouse_pressed[idx])  # Verdadeiro se o botão está segurado
 
     return False  # Nenhuma condição satisfeita
-
 
 class Game:  # Classe principal que gerencia o jogo e seus estados
     def __init__(self):  # Inicializa recursos, entidades e estados iniciais
@@ -126,6 +124,7 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
         self.player.reiniciar_vidas()                        # vidas e danos voltam ao início
         self.reiniciar_coletaveis()  # Reseta coletáveis e placar
         self.player.respawn_point = self.level.player_spawn  # onde o jogador renasce
+
         self.tempo_jogo = 0.0  # Zera o tempo da partida
         self.respawnar()  # Coloca jogador no ponto inicial
         self.estado = "jogo"  # Entra no estado de jogo ativo
@@ -153,6 +152,7 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
 
     def tela_jogo(self):  # Atualiza eventos, lógica e desenho da fase
         # 1. Eventos: o que o jogador fez?
+
         for event in pygame.event.get():  # Lê eventos da fila do pygame
             if event.type == pygame.QUIT:  # Se clicou no botão fechar da janela
                 salvar_jogo(self)  # Salva progresso antes de sair
