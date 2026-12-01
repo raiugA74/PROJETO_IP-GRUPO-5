@@ -13,34 +13,36 @@ from classes.camera import Camera                    # camera que se move
 from levels.level import Level                       # a classe da fase
 from classes.sprite_sheet import PlayerAnimator      # animação do jogador
 from audio import AudioManager                       # sons do jogo
-import menu
-from save_manager import salvar_jogo
+import menu  # Módulo das telas de menu, opções, som, controle e game over
+from save_manager import salvar_jogo  # Função para salvar o progresso do jogo
 
-def bind_pressionado(bind, keys=None, mouse_pressed=None, evento=None):
-    if not (isinstance(bind, tuple) and len(bind) == 2):
-        return False
 
-    tipo, codigo = bind
+def bind_pressionado(bind, keys=None, mouse_pressed=None, evento=None):  # Verifica se uma ação (tecla/mouse) foi ativada
+    if not (isinstance(bind, tuple) and len(bind) == 2):  # Garante que o bind seja uma tupla (tipo, código)
+        return False  # Retorna falso se o formato for inválido
 
-    if evento is not None:
-        if tipo == "key" and evento.type == pygame.KEYDOWN:
-            return evento.key == codigo
-        if tipo == "mouse" and evento.type == pygame.MOUSEBUTTONDOWN:
-            return evento.button == codigo
-        return False
+    tipo, codigo = bind  # Separa o tipo de entrada ("key" ou "mouse") e o código
 
-    if tipo == "key" and keys is not None:
-        return bool(keys[codigo])
+    if evento is not None:  # Verifica evento pontual (apertou agora)
+        if tipo == "key" and evento.type == pygame.KEYDOWN:  # Tecla pressionada no evento
+            return evento.key == codigo  # Verdadeiro se for a tecla configurada
+        if tipo == "mouse" and evento.type == pygame.MOUSEBUTTONDOWN:  # Botão do mouse pressionado no evento
+            return evento.button == codigo  # Verdadeiro se for o botão configurado
+        return False  # Outro tipo de evento não ativa
 
-    if tipo == "mouse" and mouse_pressed is not None:
-        idx = codigo - 1
-        if 0 <= idx < len(mouse_pressed):
-            return bool(mouse_pressed[idx])
+    if tipo == "key" and keys is not None:  # Verifica estado contínuo do teclado
+        return bool(keys[codigo])  # Verdadeiro se a tecla está segurada
 
-    return False
+    if tipo == "mouse" and mouse_pressed is not None:  # Verifica estado contínuo do mouse
+        idx = codigo - 1  # Ajusta índice (botão 1 vira índice 0)
+        if 0 <= idx < len(mouse_pressed):  # Garante índice dentro do limite
+            return bool(mouse_pressed[idx])  # Verdadeiro se o botão está segurado
 
-class Game:
-    def __init__(self):
+    return False  # Nenhuma condição satisfeita
+
+
+class Game:  # Classe principal que gerencia o jogo e seus estados
+    def __init__(self):  # Inicializa recursos, entidades e estados iniciais
         pygame.init()  # liga o PyGame e inicia o jogo
         self.screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))  # cria a janela
         pygame.display.set_caption(WINDOW_TITLE)  # define o título da janela
@@ -50,17 +52,17 @@ class Game:
         self.som_clique.set_volume(0.5)  # define o volume do som de clique (0.0 a 1.0)
 
         self.volume_atual = 0.5  # variáveis do áudio fora do while
-        self.mudo = False
+        self.mudo = False  # Indica se o áudio está mutado
 
         self.level = Level(1)  # carrega a Fase 1
-        spawn_x, spawn_y = self.level.player_spawn
+        spawn_x, spawn_y = self.level.player_spawn  # Obtém coordenadas iniciais do jogador na fase
         self.player = Player(spawn_x, spawn_y)  # cria o jogador no canto esquerdo sobre o chão
         self.animador = PlayerAnimator()        # sprite do jogador (parado/andando)
         self.audio = AudioManager()             # gerenciador de sons
 
         self.current_world = WORLD_LIGHT  # começa no mundo da Luz
 
-        self.camera = Camera()
+        self.camera = Camera()  # Instancia a câmera do jogo
         self.mundo_surface = pygame.Surface((LEVEL_WIDTH, LEVEL_HEIGHT))  # a camera movel
 
         self.font = pygame.font.SysFont("arial", 22)  # fonte do placar
@@ -73,106 +75,106 @@ class Game:
         self.som_image = pygame.image.load("assets/images/som.png")            # carrega a imagem da tela de som
 
         # retângulos dos botões do menu (posição e tamanho)
-        self.rect_novo_jogo = pygame.Rect(550, 505, 181, 37)
-        self.rect_continuar = pygame.Rect(545, 552, 190, 31)
-        self.rect_opcoes = pygame.Rect(577, 595, 125, 38)
-        self.rect_sair = pygame.Rect(602, 643, 78, 30)
+        self.rect_novo_jogo = pygame.Rect(550, 505, 181, 37)  # Área clicável de Novo Jogo
+        self.rect_continuar = pygame.Rect(545, 552, 190, 31)  # Área clicável de Continuar
+        self.rect_opcoes = pygame.Rect(577, 595, 125, 38)  # Área clicável de Opções
+        self.rect_sair = pygame.Rect(602, 643, 78, 30)  # Área clicável de Sair
 
-        self.botoes_menu = [self.rect_novo_jogo, self.rect_continuar, self.rect_opcoes, self.rect_sair]
+        self.botoes_menu = [self.rect_novo_jogo, self.rect_continuar, self.rect_opcoes, self.rect_sair]  # Lista de botões do menu
         self.botao_pressionado = None  # botão que está sendo pressionado no momento
 
         self.particulas_menu = []  # cada item: [x, y, vx, vy, alpha]
 
-        self.running = True
+        self.running = True  # Controla se o loop principal do jogo continua rodando
 
-        self.binds = {
-            "tras": ("key", pygame.K_a),
-            "frente": ("key", pygame.K_d),
-            "pular": ("key", pygame.K_SPACE),
-            "tema": ("key", pygame.K_e),
+        self.binds = {  # Mapeamento padrão de controles do jogador
+            "tras": ("key", pygame.K_a),  # Andar para trás = A
+            "frente": ("key", pygame.K_d),  # Andar para frente = D
+            "pular": ("key", pygame.K_SPACE),  # Pular = Espaço
+            "tema": ("key", pygame.K_e),  # Alternar mundo Luz/Sombra = E
         }
 
-        self.tempo_jogo = 0.0
-    
+        self.tempo_jogo = 0.0  # Cronômetro acumulado da partida em segundos
+
     def aplicar_audio(self):  # função definida fora e antes do while
-        volume_efetivo = 0.0 if self.mudo else self.volume_atual
-        self.som_clique.set_volume(volume_efetivo)
-        if pygame.mixer.music.get_busy():
-            pygame.mixer.music.set_volume(volume_efetivo)
+        volume_efetivo = 0.0 if self.mudo else self.volume_atual  # Zera volume se mutado, senão usa volume_atual
+        self.som_clique.set_volume(volume_efetivo)  # Atualiza volume do som de clique
+        if pygame.mixer.music.get_busy():  # Verifica se há música tocando
+            pygame.mixer.music.set_volume(volume_efetivo)  # Atualiza volume da música
 
-    def reiniciar_coletaveis(self):
+    def reiniciar_coletaveis(self):  # Reseta itens colecionáveis e pontuação
         # coletáveis voltam ao cenário e o placar zera
-        self.scoreboard.reset()
-        self.level.reset_collectibles()
+        self.scoreboard.reset()  # Zera o placar
+        self.level.reset_collectibles()  # Recoloca os coletáveis na fase
 
-    def respawnar(self):
+    def respawnar(self):  # Reposiciona jogador e câmera após perder vida ou reiniciar
         # leva o jogador de volta ao ponto de respawn, sem perder o progresso
         self.player.respawnar()                        # posição, velocidade de queda e invulnerabilidade
         self.current_world = WORLD_LIGHT               # volta ao mundo da Luz
         self.animador.olhando_esquerda = False         # renasce olhando para a direita, no sentido da fase até então
         self.animador.ultimo_x = self.player.rect.x    # o teleporte não conta como "andou para a esquerda"
-        self.camera.update(self.player.rect, suave=False)
+        self.camera.update(self.player.rect, suave=False)  # Centraliza a câmera imediatamente no jogador
 
-    def perder_vida(self):
+    def perder_vida(self):  # Trata perda de vida do jogador
         if self.player.tomar_dano():   # perde 1 vida e vê se ainda restam
             self.respawnar()           # volta ao ponto de respawn
-        else:
+        else:  # Se não restam vidas
             self.estado = "game_over"  # fim de jogo quando acabarem as vidas
 
-    def reiniciar_partida(self):
+    def reiniciar_partida(self):  # Reinicia a partida completa
         # começa tudo do zero: vidas, danos e posição
         self.player.reiniciar_vidas()                        # vidas e danos voltam ao início
-        self.reiniciar_coletaveis()
+        self.reiniciar_coletaveis()  # Reseta coletáveis e placar
         self.player.respawn_point = self.level.player_spawn  # onde o jogador renasce
-        self.tempo_jogo = 0.0
-        self.respawnar()
-        self.estado = "jogo"
+        self.tempo_jogo = 0.0  # Zera o tempo da partida
+        self.respawnar()  # Coloca jogador no ponto inicial
+        self.estado = "jogo"  # Entra no estado de jogo ativo
 
-    def run(self):
+    def run(self):  # Loop principal que direciona para a tela do estado atual
         while self.running:  # loop principal: repete até fechar a janela
 
-            if self.estado == "menu":
-                menu.tela_menu(self)
+            if self.estado == "menu":  # Tela do menu principal
+                menu.tela_menu(self)  # Executa tela de menu
 
-            elif self.estado == "opções":
-                menu.tela_opcoes(self)
+            elif self.estado == "opções":  # Tela de opções
+                menu.tela_opcoes(self)  # Executa tela de opções
 
-            elif self.estado == "som":
-                menu.tela_som(self)
+            elif self.estado == "som":  # Tela de som
+                menu.tela_som(self)  # Executa tela de som
 
-            elif self.estado == "controle":
-                menu.tela_controle(self)
+            elif self.estado == "controle":  # Tela de controle
+                menu.tela_controle(self)  # Executa tela de controle
 
-            elif self.estado == "game_over":
-                menu.tela_game_over(self)
+            elif self.estado == "game_over":  # Tela de game over
+                menu.tela_game_over(self)  # Executa tela de game over
 
-            elif self.estado == "jogo":
-                self.tela_jogo()
+            elif self.estado == "jogo":  # Gameplay principal
+                self.tela_jogo()  # Executa um quadro da fase
 
-    def tela_jogo(self):
+    def tela_jogo(self):  # Atualiza eventos, lógica e desenho da fase
         # 1. Eventos: o que o jogador fez?
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                salvar_jogo(self)
-                self.running = False
-            elif event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
-                self.som_clique.play()
-                self.estado_anterior = "jogo"
-                self.estado = "opções"
-            elif bind_pressionado(self.binds["tema"], evento=event):
-                novo = WORLD_SHADOW if self.current_world == WORLD_LIGHT else WORLD_LIGHT
-                if self.player.preso_no_mundo(self.level.platforms, novo):
-                    self.perder_vida()
-                else:
-                    self.current_world = novo
+        for event in pygame.event.get():  # Lê eventos da fila do pygame
+            if event.type == pygame.QUIT:  # Se clicou no botão fechar da janela
+                salvar_jogo(self)  # Salva progresso antes de sair
+                self.running = False  # Encerra o loop principal
+            elif event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:  # ESC abre opções
+                self.som_clique.play()  # Toca som de clique
+                self.estado_anterior = "jogo"  # Guarda que veio da partida
+                self.estado = "opções"  # Muda para tela de opções
+            elif bind_pressionado(self.binds["tema"], evento=event):  # Alterna entre mundo Luz e Sombra
+                novo = WORLD_SHADOW if self.current_world == WORLD_LIGHT else WORLD_LIGHT  # Escolhe o outro mundo
+                if self.player.preso_no_mundo(self.level.platforms, novo):  # Se ficaria preso dentro de plataforma sólida
+                    self.perder_vida()  # Aplica penalidade de perder vida
+                else:  # Caso contrário
+                    self.current_world = novo  # Troca para o novo mundo
 
         # 2. Atualizar: movimento do jogador
-        self.player.update(
-            pygame.key.get_pressed(),
-            self.level.platforms,
-            self.current_world,
-            self.binds,
-            pygame.mouse.get_pressed(),
+        self.player.update(  # Atualiza posição, pulo e gravidade do jogador
+            pygame.key.get_pressed(),  # Estado atual das teclas
+            self.level.platforms,  # Plataformas da fase
+            self.current_world,  # Mundo atual
+            self.binds,  # Controles configurados
+            pygame.mouse.get_pressed(),  # Estado atual dos botões do mouse
         )
 
         collect_touching(self.player.rect, self.level.collectibles, self.scoreboard)  # coleta itens que o jogador toca
@@ -189,12 +191,12 @@ class Game:
         self.camera.update(self.player.rect)  # camera segue o jogador
 
         # 3. Cor da tela e animação do jogador conforme o mundo
-        if self.current_world == WORLD_LIGHT:
-            bg_color = BG_LIGHT
-            self.player.color = PLAYER_LIGHT
-        else:
-            bg_color = BG_SHADOW
-            self.player.color = PLAYER_SHADOW
+        if self.current_world == WORLD_LIGHT:  # Se está no mundo da Luz
+            bg_color = BG_LIGHT  # Usa cor de fundo da Luz
+            self.player.color = PLAYER_LIGHT  # Usa cor do jogador na Luz
+        else:  # Se está no mundo da Sombra
+            bg_color = BG_SHADOW  # Usa cor de fundo da Sombra
+            self.player.color = PLAYER_SHADOW  # Usa cor do jogador na Sombra
 
         self.animador.update(self.player, self.current_world)  # escolhe a animação (parado ou andando)
 
@@ -203,7 +205,7 @@ class Game:
         self.level.draw(self.mundo_surface, self.current_world, self.camera.x)  # fundo (segue a câmera) e plataformas
 
         for item in self.level.collectibles:  # desenha os coletáveis no mundo inteiro
-            item.draw(self.mundo_surface)
+            item.draw(self.mundo_surface)  # Desenha o item na superfície do mundo
 
         for enemy in self.level.enemies:                        # passa por cada inimigo e espinho
             enemy.draw(self.mundo_surface, self.current_world)  # desenha no mundo inteiro
@@ -212,22 +214,22 @@ class Game:
             self.animador.draw(self.mundo_surface, self.player)    # desenha o jogador no mundo inteiro
 
         # recorta só a parte que a câmera enxerga (um retângulo do tamanho da tela)
-        area = pygame.Rect(int(self.camera.x), int(self.camera.y), SCREEN_WIDTH, SCREEN_HEIGHT)
+        area = pygame.Rect(int(self.camera.x), int(self.camera.y), SCREEN_WIDTH, SCREEN_HEIGHT)  # Define retângulo visível da câmera
         self.screen.blit(self.mundo_surface, (0, 0), area)  # cola esse recorte na tela, começando no canto (0, 0)
 
         self.scoreboard.draw(self.screen, self.font)  # placar direto na tela, por isso fica parado (não anda com a câmera)
 
         # vidas no canto direito como contador numérico (talvez três corações representem melhor)
-        texto_vidas = self.font.render(f"Vidas: {self.player.vidas}", True, (255, 255, 255))
-        self.screen.blit(texto_vidas, (SCREEN_WIDTH - 140, 10))
+        texto_vidas = self.font.render(f"Vidas: {self.player.vidas}", True, (255, 255, 255))  # Renderiza texto de vidas
+        self.screen.blit(texto_vidas, (SCREEN_WIDTH - 140, 10))  # Desenha contador de vidas no canto superior direito
 
         # Formata o tempo em MM:SS
-        segundos_totais = int(self.tempo_jogo)
-        minutos = segundos_totais // 60
-        segundos = segundos_totais % 60
-        texto_tempo = self.font.render(f"Tempo: {minutos:02d}:{segundos:02d}", True, (255, 255, 255))
-        self.screen.blit(texto_tempo, (SCREEN_WIDTH - 140, 38))     
-        pygame.display.flip()
+        segundos_totais = int(self.tempo_jogo)  # Converte tempo decorrido para segundos inteiros
+        minutos = segundos_totais // 60  # Calcula minutos completos
+        segundos = segundos_totais % 60  # Calcula segundos restantes
+        texto_tempo = self.font.render(f"Tempo: {minutos:02d}:{segundos:02d}", True, (255, 255, 255))  # Renderiza cronômetro formatado
+        self.screen.blit(texto_tempo, (SCREEN_WIDTH - 140, 38))  # Desenha cronômetro abaixo das vidas
+        pygame.display.flip()  # Atualiza o display com tudo que foi desenhado no quadro
 
         self.clock.tick(FPS)  # limita a 60 quadros por segundo
-        self.tempo_jogo += 1.0 / FPS
+        self.tempo_jogo += 1.0 / FPS  # Incrementa o tempo de jogo proporcional ao FPS
