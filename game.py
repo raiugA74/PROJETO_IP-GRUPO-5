@@ -218,9 +218,9 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
         self.mundo_surface.fill(bg_color)                        # pinta o fundo no "mundo inteiro" (3000 px), não só na tela
         self.level.draw(self.mundo_surface, self.current_world, self.camera.x)  # fundo (segue a câmera) e plataformas
 
-        if self.level.portal is not None:
-            portal_ativo = len(self.level.collectibles) == 0
-            self.level.portal.draw(self.mundo_surface, ativo=portal_ativo)
+        if self.level.portal is not None: # Verifica se a fase atual possui um portal de saída
+            portal_ativo = len(self.level.collectibles) == 0 # Fica True quando todos os coletáveis da fase já foram pegos
+            self.level.portal.draw(self.mundo_surface, ativo=portal_ativo) # Desenha o portal (apagado se faltam itens, aceso se já liberou)
 
         for item in self.level.collectibles:  # desenha os coletáveis no mundo inteiro
             item.draw(self.mundo_surface)  # Desenha o item na superfície do mundo
