@@ -1,11 +1,10 @@
 import pygame
 import math
 import random
-import json
-import os
 
 from constants import SCREEN_WIDTH, FPS
 from save_manager import salvar_jogo, carregar_jogo
+
 
 def desenhar_hover_menu(tela, lista_botoes, mouse_pos, particulas):
     tempo_ms = pygame.time.get_ticks()
@@ -56,6 +55,7 @@ def desenhar_hover_menu(tela, lista_botoes, mouse_pos, particulas):
     else:
         particulas.clear()
 
+
 def tela_menu(game):
     game.screen.blit(game.menu_image, (0, 0))
     mouse_pos = pygame.mouse.get_pos()
@@ -99,6 +99,7 @@ def tela_menu(game):
 
     pygame.display.flip()
 
+
 # 4. Tela de opções
 def tela_opcoes(game):
     mouse_pos = pygame.mouse.get_pos()
@@ -108,6 +109,7 @@ def tela_opcoes(game):
     text_surface = font_titulo.render("Opções do Jogo", True, (255, 255, 255))
     text_som = font_titulo.render("som", True, (255, 255, 255))
     text_controle = font_titulo.render("controle", True, (255, 255, 255))
+    text_menu = font_titulo.render("menu", True, (255, 255, 255))
 
     game.screen.blit(text_surface, (SCREEN_WIDTH // 2 - text_surface.get_width() // 2, 100))
     game.screen.blit(text_som, (SCREEN_WIDTH // 2 - text_som.get_width() // 2, 150))
@@ -118,18 +120,12 @@ def tela_opcoes(game):
 
     botoes_opcoes = [rect_som, rect_controle]
     rect_menu = None
-    rect_reiniciar = None
 
-    if game.estado_anterior == "jogo":
+    if game.estado_anterior == 'jogo':
         text_menu = font_titulo.render("menu", True, (255, 255, 255))
         game.screen.blit(text_menu, (SCREEN_WIDTH // 2 - text_menu.get_width() // 2, 250))
         rect_menu = pygame.Rect(SCREEN_WIDTH // 2 - 40, 255, 80, 30)
         botoes_opcoes.append(rect_menu)
-
-        text_reiniciar = font_titulo.render("reiniciar", True, (255, 255, 255))
-        game.screen.blit(text_reiniciar, (SCREEN_WIDTH // 2 - text_reiniciar.get_width() // 2, 300))
-        rect_reiniciar = pygame.Rect(SCREEN_WIDTH // 2 - 60, 305, 120, 30)
-        botoes_opcoes.append(rect_reiniciar)
 
     if game.botao_pressionado is not None and pygame.mouse.get_pressed()[0]:
         overlay = pygame.Surface((game.botao_pressionado.width, game.botao_pressionado.height), pygame.SRCALPHA)
@@ -143,7 +139,7 @@ def tela_opcoes(game):
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             game.running = False
-        elif event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+        elif event.type == pygame.KEYDOWN and event.key == pygame.K_x:
             game.som_clique.play()
             game.estado = game.estado_anterior
         elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
@@ -157,17 +153,15 @@ def tela_opcoes(game):
                 if game.botao_pressionado == rect_som:
                     game.estado = "som"
                 elif game.botao_pressionado == rect_controle:
-                    game.aguardando_tecla = None
                     game.estado = "controle"
                 elif rect_menu is not None and game.botao_pressionado == rect_menu:
                     salvar_jogo(game)
                     game.estado = "menu"
-                elif rect_reiniciar is not None and game.botao_pressionado == rect_reiniciar:
-                    game.reiniciar_partida()
 
             game.botao_pressionado = None
 
     pygame.display.flip()
+
 
 def tela_som(game):
     mouse_pos = pygame.mouse.get_pos()
@@ -221,7 +215,7 @@ def tela_som(game):
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             game.running = False
-        elif event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+        elif event.type == pygame.KEYDOWN and event.key == pygame.K_x:
             game.som_clique.play()
             game.estado = "opções"
         elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
@@ -239,151 +233,52 @@ def tela_som(game):
 
     pygame.display.flip()
 
-CAMINHO_CONTROLES = os.path.join("save", "controles.json")
-
-def salvar_controles(game):
-    os.makedirs(os.path.dirname(CAMINHO_CONTROLES), exist_ok=True)
-    dados = {}
-    for chave, bind in game.binds.items():
-        if isinstance(bind, tuple) and len(bind) == 2:
-            dados[chave] = [bind[0], int(bind[1])]
-    with open(CAMINHO_CONTROLES, "w", encoding="utf-8") as f:
-        json.dump(dados, f, indent=2)
-
-def carregar_controles(game):
-    if not os.path.exists(CAMINHO_CONTROLES):
-        return
-    try:
-        with open(CAMINHO_CONTROLES, "r", encoding="utf-8") as f:
-            dados = json.load(f)
-        for chave, valor in dados.items():
-            if isinstance(valor, list) and len(valor) == 2 and valor[0] in ("key", "mouse"):
-                game.binds[chave] = (valor[0], int(valor[1]))
-    except (OSError, ValueError, TypeError):
-        pass
-
-def _garantir_binds_controle(game):
-    carregar_controles(game)
-    padrao = {
-        "tras": ("key", pygame.K_a),
-        "frente": ("key", pygame.K_d),
-        "pular": ("key", pygame.K_SPACE),
-        "tema": ("key", pygame.K_e),
-    }
-
-    if not hasattr(game, "binds") or not isinstance(game.binds, dict):
-        game.binds = dict(padrao)
-    else:
-        for chave, valor_padrao in padrao.items():
-            atual = game.binds.get(chave)
-            # Se ainda estiver no formato antigo (só o código da tecla), converte para ("key", tecla)
-            if isinstance(atual, int):
-                game.binds[chave] = ("key", atual)
-            elif not (isinstance(atual, tuple) and len(atual) == 2):
-                game.binds[chave] = valor_padrao
-
-    if not hasattr(game, "acao_bindando"):
-        game.acao_bindando = None
-
-def _formatar_bind(bind):
-    tipo, codigo = bind
-    if tipo == "mouse":
-        nomes_mouse = {
-            1: "MOUSE ESQ",
-            2: "SCROLL",
-            3: "MOUSE DIR",
-            4: "MOUSE LATERAL 1 (BTN 4)",
-            5: "MOUSE LATERAL 2 (BTN 5)",
-        }
-        return nomes_mouse.get(codigo, f"MOUSE BTN {codigo}")
-    return pygame.key.name(codigo).upper()
 
 def tela_controle(game):
-    _garantir_binds_controle(game)
     mouse_pos = pygame.mouse.get_pos()
-
-    if hasattr(game, "controle_image") and game.controle_image is not None:
-        game.screen.blit(game.controle_image, (0, 0))
-    else:
-        game.screen.fill((15, 15, 20))
+    game.screen.blit(game.controle_image, (0, 0))
 
     font_titulo = pygame.font.SysFont("arial", 30)
-    titulo = font_titulo.render("Controle", True, (255, 255, 255))
-    game.screen.blit(titulo, (SCREEN_WIDTH // 2 - titulo.get_width() // 2, 70))
+    text_controle = font_titulo.render("Controle", True, (255, 255, 255))
+    game.screen.blit(text_controle, (SCREEN_WIDTH // 2 - text_controle.get_width() // 2, 100))
 
-    acoes = [
-        ("tras", "Andar para trás"),
-        ("frente", "Andar para frente"),
-        ("pular", "Pular"),
-        ("tema", "Alternar tema (Claro/Escuro)"),
-    ]
+    rect_teclado = pygame.Rect(SCREEN_WIDTH // 2 - 50, 155, 100, 30)
+    rect_mouse = pygame.Rect(SCREEN_WIDTH // 2 - 50, 205, 100, 30)
+    botoes_controle = [rect_teclado, rect_mouse]
 
-    botoes_escolher = {}
-    y_inicial = 135
-    espacamento = 55
-
-    for i, (chave, nome_acao) in enumerate(acoes):
-        y = y_inicial + i * espacamento
-
-        texto_acao = game.font.render(nome_acao, True, (255, 255, 255))
-        game.screen.blit(texto_acao, (SCREEN_WIDTH // 2 - 220, y))
-
-        if game.acao_bindando == chave:
-            rotulo_botao = "Aperte uma tecla ou botão do mouse..."
-            cor_borda = (255, 220, 90)
-        else:
-            nome_bind = _formatar_bind(game.binds[chave])
-            rotulo_botao = f"[{nome_bind}]  Escolher"
-            cor_borda = (220, 220, 220)
-
-        texto_btn = game.font.render(rotulo_botao, True, (255, 255, 255))
-        rect_btn = texto_btn.get_rect(midleft=(SCREEN_WIDTH // 2 + 20, y + texto_acao.get_height() // 2))
-        rect_btn.inflate_ip(18, 10)
-        botoes_escolher[chave] = rect_btn
-
-        if rect_btn.collidepoint(mouse_pos) or game.acao_bindando == chave:
-            pygame.draw.rect(game.screen, cor_borda, rect_btn, 2)
-
-        game.screen.blit(texto_btn, texto_btn.get_rect(center=rect_btn.center))
-
-    dica = game.font.render("Clique em 'Escolher' e aperte a tecla ou botão lateral   |   ESC: voltar", True, (185, 185, 185))
-    game.screen.blit(dica, (SCREEN_WIDTH // 2 - dica.get_width() // 2, y_inicial + len(acoes) * espacamento + 20))
+    if game.botao_pressionado is not None and pygame.mouse.get_pressed()[0]:
+        overlay = pygame.Surface((game.botao_pressionado.width, game.botao_pressionado.height), pygame.SRCALPHA)
+        overlay.fill((0, 0, 0, 110))
+        game.screen.blit(overlay, game.botao_pressionado.topleft)
+        pygame.draw.rect(game.screen, (255, 255, 255), game.botao_pressionado.move(2, 2), 2)
+    else:
+        game.botao_pressionado = None
+        for rect in botoes_controle:
+            if rect.collidepoint(mouse_pos):
+                pygame.draw.rect(game.screen, (220, 220, 220), rect, 2)
 
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             game.running = False
-
-        elif event.type == pygame.KEYDOWN:
-            if game.acao_bindando is not None:
-                if event.key != pygame.K_ESCAPE:
-                    game.binds[game.acao_bindando] = ("key", event.key)
-                    salvar_controles(game)
+        elif event.type == pygame.KEYDOWN and event.key == pygame.K_x:
+            game.som_clique.play()
+            game.estado = "opções"
+        elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            for rect in botoes_controle:
+                if rect.collidepoint(event.pos):
+                    game.botao_pressionado = rect
                     game.som_clique.play()
-                game.acao_bindando = None
-            elif event.key == pygame.K_ESCAPE:
-                game.som_clique.play()
-                game.estado = "opções"
-
-        elif event.type == pygame.MOUSEBUTTONDOWN:
-            if game.acao_bindando is not None:
-                # Botão esquerdo (1) serve para clicar na UI sem bindar por acidente
-                if event.button != 1:
-                    game.binds[game.acao_bindando] = ("mouse", event.button)
-                    salvar_controles(game)
-                    game.som_clique.play()
-                    game.acao_bindando = None
-            elif event.button == 1:
-                clicou_em_algum = False
-                for chave, rect_btn in botoes_escolher.items():
-                    if rect_btn.collidepoint(event.pos):
-                        game.acao_bindando = chave
-                        game.som_clique.play()
-                        clicou_em_algum = True
-                        break
-                if not clicou_em_algum:
-                    game.acao_bindando = None
+                    break
+        elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
+            if game.botao_pressionado is not None and game.botao_pressionado.collidepoint(event.pos):
+                if game.botao_pressionado == rect_teclado:
+                    game.estado = "teclado"
+                elif game.botao_pressionado == rect_mouse:
+                    game.estado = "mouse"
+            game.botao_pressionado = None
 
     pygame.display.flip()
+
 
 # para tela de game over com opções de continuar ou voltar ao menu
 def tela_game_over(game):
@@ -405,3 +300,4 @@ def tela_game_over(game):
 
     pygame.display.flip()
     game.clock.tick(FPS)
+
