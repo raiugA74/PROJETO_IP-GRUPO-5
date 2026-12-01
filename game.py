@@ -88,8 +88,8 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
         self.binds = {  # Mapeamento padrão de controles do jogador
             "tras": ("key", pygame.K_a),  # Andar para trás = A
             "frente": ("key", pygame.K_d),  # Andar para frente = D
-            "pular": ("key", pygame.K_SPACE),  # Pular = Espaço
-            "tema": ("key", pygame.K_e),  # Alternar mundo Luz/Sombra = E
+            "pular": ("key", pygame.K_w),  # Pular = Espaço
+            "tema": ("key", pygame.K_SPACE),  # Alternar mundo Luz/Sombra = E
         }
 
         self.tempo_jogo = 0.0  # Cronômetro acumulado da partida em segundos
@@ -173,8 +173,6 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
             pygame.key.get_pressed(),  # Estado atual das teclas
             self.level.platforms,  # Plataformas da fase
             self.current_world,  # Mundo atual
-            self.binds,  # Controles configurados
-            pygame.mouse.get_pressed(),  # Estado atual dos botões do mouse
         )
 
         collect_touching(self.player.rect, self.level.collectibles, self.scoreboard)  # coleta itens que o jogador toca
