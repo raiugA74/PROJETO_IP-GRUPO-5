@@ -16,28 +16,6 @@ from audio import AudioManager                       # sons do jogo
 import menu
 from save_manager import salvar_jogo
 
-def bind_pressionado(bind, keys=None, mouse_pressed=None, evento=None):
-    if not (isinstance(bind, tuple) and len(bind) == 2):
-        return False
-
-    tipo, codigo = bind
-
-    if evento is not None:
-        if tipo == "key" and evento.type == pygame.KEYDOWN:
-            return evento.key == codigo
-        if tipo == "mouse" and evento.type == pygame.MOUSEBUTTONDOWN:
-            return evento.button == codigo
-        return False
-
-    if tipo == "key" and keys is not None:
-        return bool(keys[codigo])
-
-    if tipo == "mouse" and mouse_pressed is not None:
-        idx = codigo - 1
-        if 0 <= idx < len(mouse_pressed):
-            return bool(mouse_pressed[idx])
-
-    return False
 
 class Game:
     def __init__(self):
@@ -85,15 +63,6 @@ class Game:
 
         self.running = True
 
-        self.binds = {
-            "tras": ("key", pygame.K_a),
-            "frente": ("key", pygame.K_d),
-            "pular": ("key", pygame.K_SPACE),
-            "tema": ("key", pygame.K_e),
-        }
-
-        self.tempo_jogo = 0.0
-    
     def aplicar_audio(self):  # função definida fora e antes do while
         volume_efetivo = 0.0 if self.mudo else self.volume_atual
         self.som_clique.set_volume(volume_efetivo)
@@ -124,7 +93,6 @@ class Game:
         self.player.reiniciar_vidas()                        # vidas e danos voltam ao início
         self.reiniciar_coletaveis()
         self.player.respawn_point = self.level.player_spawn  # onde o jogador renasce
-        self.tempo_jogo = 0.0
         self.respawnar()
         self.estado = "jogo"
 
@@ -151,29 +119,24 @@ class Game:
 
     def tela_jogo(self):
         # 1. Eventos: o que o jogador fez?
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
+        for event in pygame.event.get():  # detecta eventos do jogo (teclado, mouse, etc.)
+            if event.type == pygame.QUIT:  # encerrar o jogo ao fechar a janela
                 salvar_jogo(self)
                 self.running = False
-            elif event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
-                self.som_clique.play()
-                self.estado_anterior = "jogo"
-                self.estado = "opções"
-            elif bind_pressionado(self.binds["tema"], evento=event):
-                novo = WORLD_SHADOW if self.current_world == WORLD_LIGHT else WORLD_LIGHT
-                if self.player.preso_no_mundo(self.level.platforms, novo):
-                    self.perder_vida()
-                else:
-                    self.current_world = novo
+            if event.type == pygame.KEYDOWN:  # detecta quando uma tecla é pressionada
+                if event.key == pygame.K_SPACE:  # alterna o mundo ao apertar ESPAÇO
+                    novo = WORLD_SHADOW if self.current_world == WORLD_LIGHT else WORLD_LIGHT  # mundo para onde vai
+                    if self.player.preso_no_mundo(self.level.platforms, novo):  # engolido por um bloco grande?
+                        self.perder_vida()           # trocou de mundo dentro de um bloco
+                    else:
+                        self.current_world = novo    # troca de mundo normalmente
+                elif event.key == pygame.K_ESCAPE:  # abre as opções ao apertar ESC
+                    self.som_clique.play()
+                    self.estado_anterior = "jogo"
+                    self.estado = "opções"
 
         # 2. Atualizar: movimento do jogador
-        self.player.update(
-            pygame.key.get_pressed(),
-            self.level.platforms,
-            self.current_world,
-            self.binds,
-            pygame.mouse.get_pressed(),
-        )
+        self.player.update(pygame.key.get_pressed(), self.level.platforms, self.current_world)
 
         collect_touching(self.player.rect, self.level.collectibles, self.scoreboard)  # coleta itens que o jogador toca
 
@@ -221,13 +184,6 @@ class Game:
         texto_vidas = self.font.render(f"Vidas: {self.player.vidas}", True, (255, 255, 255))
         self.screen.blit(texto_vidas, (SCREEN_WIDTH - 140, 10))
 
-        # Formata o tempo em MM:SS
-        segundos_totais = int(self.tempo_jogo)
-        minutos = segundos_totais // 60
-        segundos = segundos_totais % 60
-        texto_tempo = self.font.render(f"Tempo: {minutos:02d}:{segundos:02d}", True, (255, 255, 255))
-        self.screen.blit(texto_tempo, (SCREEN_WIDTH - 140, 38))     
         pygame.display.flip()
 
         self.clock.tick(FPS)  # limita a 60 quadros por segundo
-        self.tempo_jogo += 1.0 / FPS

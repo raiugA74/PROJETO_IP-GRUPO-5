@@ -5,135 +5,125 @@ from constants import (PLAYER_SIZE, PLAYER_SPEED, PLAYER_COLOR,
                        PLAYER_LIVES, INVULN_FRAMES)
 
 
-def bind_pressionado(bind, keys=None, mouse_pressed=None):
-    if isinstance(bind, int):
-        return bool(keys[bind]) if keys is not None else False
-
-    if not (isinstance(bind, tuple) and len(bind) == 2):
-        return False
-
-    tipo, codigo = bind
-    if tipo == "key" and keys is not None:
-        return bool(keys[codigo])
-    if tipo == "mouse" and mouse_pressed is not None:
-        idx = codigo - 1
-        if 0 <= idx < len(mouse_pressed):
-            return bool(mouse_pressed[idx])
-    return False
-
-
 class Player:
     def __init__(self, x, y):
+        # guarda posição e tamanho na tela
         self.rect = pygame.Rect(x, y, PLAYER_SIZE, PLAYER_SIZE)
         self.color = PLAYER_COLOR
-        self.vel_y = 0
-        self.on_ground = False
+        self.vel_y = 0            # velocidade vertical (positivo = descendo)
+        self.on_ground = False    # True quando está pisando em algo
         self.coyote_timer = 0.5
-        self.vidas = PLAYER_LIVES
-        self.hits = 0
-        self.hit_timer = 0
-        self.respawn_point = (self.rect.x, self.rect.y)
+        # vidas e dano
+        self.vidas = PLAYER_LIVES                         # vidas restantes
+        self.hits = 0                                     # quantas vezes tomou dano
+        self.hit_timer = 0                                # frames de invulnerabilidade restantes
+        self.respawn_point = (self.rect.x, self.rect.y)   # onde o jogador renasce
 
-    def update(self, keys, platforms, current_world, binds=None, mouse_pressed=None):
-        if binds is None:
-            binds = {
-                "tras": ("key", pygame.K_a),
-                "frente": ("key", pygame.K_d),
-                "pular": ("key", pygame.K_SPACE),
-            }
+    def update(self, keys, platforms, current_world):
+        # Atualiza o jogador em um quadro, sempre nesta ordem.   
 
+        # keys: teclas pressionadas (pygame.key.get_pressed()).
+        # platforms: lista de plataformas da fase.
+        # current_world: mundo atual (luz ou sombra).
+        
+        # Só as plataformas sólidas no mundo atual contam como obstáculo.
+        # As do outro mundo aparecem como contorno e podem ser atravessadas.
         solid_platforms = [p for p in platforms if p.is_solid(current_world)]
 
-        self.move_horizontally(keys, solid_platforms, binds, mouse_pressed)
-        self.apply_jump_and_gravity(keys, binds, mouse_pressed)
+        self.move_horizontally(keys, solid_platforms)
+        self.apply_jump_and_gravity(keys)
         self.land_on_platforms(solid_platforms)
         self.keep_inside_screen()
 
-    def move_horizontally(self, keys, solid_platforms, binds, mouse_pressed):
-        dx = 0
-        bind_tras = binds.get("tras", ("key", pygame.K_a))
-        bind_frente = binds.get("frente", ("key", pygame.K_d))
+    def move_horizontally(self, keys, solid_platforms): # função da movimentaçã lateral em função de x
+            dx = 0
+            if keys[pygame.K_LEFT] or keys[pygame.K_a]:
+                dx = -PLAYER_SPEED   # esquerda: diminui x
+            if keys[pygame.K_RIGHT] or keys[pygame.K_d]:
+                dx = PLAYER_SPEED    # direita: aumenta x
 
-        if bind_pressionado(bind_tras, keys, mouse_pressed):
-            dx = -PLAYER_SPEED
-        if bind_pressionado(bind_frente, keys, mouse_pressed):
-            dx = PLAYER_SPEED
+            self.rect.x += dx
 
-        self.rect.x += dx
+            # Se entrou em uma plataforma, volta para a borda dela
+            for platform in solid_platforms:
+                if self.rect.colliderect(platform.rect):
+                    if dx > 0:    # indo para a direita: bateu no lado esquerdo da plataforma
+                        self.rect.right = platform.rect.left
+                    elif dx < 0:  # indo para a esquerda: bateu no lado direito da plataforma
+                        self.rect.left = platform.rect.right
 
-        for platform in solid_platforms:
-            if self.rect.colliderect(platform.rect):
-                if dx > 0:
-                    self.rect.right = platform.rect.left
-                elif dx < 0:
-                    self.rect.left = platform.rect.right
+    def apply_jump_and_gravity(self, keys):       # função controla a gravidadee e o deslocamento vertical
+        pressing_jump = keys[pygame.K_UP] or keys[pygame.K_w]
 
-    def apply_jump_and_gravity(self, keys, binds, mouse_pressed):
-        bind_pular = binds.get("pular", ("key", pygame.K_SPACE))
-        pressing_jump = bind_pressionado(bind_pular, keys, mouse_pressed)
-
+        # Pulo: só começa se estava no chão (evita pulo infinito no ar)
         if pressing_jump and (self.on_ground or self.coyote_timer > 0):
             self.vel_y = JUMP_FORCE
             self.coyote_timer = 0
 
         if not self.on_ground:
             self.coyote_timer -= 0.1
-        else:
+        else: # significa que ele está no chão
             self.coyote_timer = 0.5
 
+        # Pulo variável: soltou a tecla enquanto ainda subia, então o pulo fica incompleto(menor).
+        # Toque rápido dá um pulo baixo, segurar dá o pulo completo.
         if not pressing_jump and self.vel_y < 0:
             self.vel_y *= JUMP_CUT
 
+        # Gravidade: a cada quadro a velocidade de queda aumenta, até o limite
         self.vel_y = min(self.vel_y + GRAVITY, MAX_FALL_SPEED)
         self.rect.y += self.vel_y
 
-    def land_on_platforms(self, solid_platforms):
-        self.on_ground = False
+    def land_on_platforms(self, solid_platforms):     # resolve a colisão de cair em cima da plataforma e ao bater a cabeça na plataforma não atravesar ela
+        self.on_ground = False   # recalculado a cada quadro
 
         for platform in solid_platforms:
             if self.rect.colliderect(platform.rect):
-                if self.vel_y > 0:
+                if self.vel_y > 0:      # caindo: do alto em cima da plataforma
                     self.rect.bottom = platform.rect.top
                     self.on_ground = True
-                elif self.vel_y < 0:
+                elif self.vel_y < 0:    # subindo: bateu a cabeça embaixo dela
                     self.rect.top = platform.rect.bottom
-                self.vel_y = 0
+                self.vel_y = 0          # para de subir ou de cair
 
-    def keep_inside_screen(self):
+    def keep_inside_screen(self):     # função do limite do mapa inteiro
         tamanho_mapa = pygame.Rect(0, 0, LEVEL_WIDTH, LEVEL_HEIGHT)
         self.rect.clamp_ip(tamanho_mapa)
 
-        if self.rect.bottom >= LEVEL_HEIGHT:
+        if self.rect.bottom >= LEVEL_HEIGHT:   # tocou o chão do mapa ai pode pular
             self.vel_y = 0
             self.on_ground = True
 
     def atualizar_invulnerabilidade(self):
-        if self.hit_timer > 0:
-            self.hit_timer -= 1
+        if self.hit_timer > 0:   # se ainda está no tempo de espera...
+            self.hit_timer -= 1  # diminui 1 por quadro (60 = 1 segundo)
 
     def invulneravel(self):
-        return self.hit_timer > 0
+        return self.hit_timer > 0  # True enquanto o tempo de espera não acabou
 
     def tomar_dano(self):
-        self.hits += 1
-        self.vidas -= 1
-        return self.vidas > 0
+        self.hits += 1             # conta 1 dano
+        self.vidas -= 1            # perde 1 vida
+        return self.vidas > 0      # True se ainda tem vidas, False se acabaram
 
     def respawnar(self):
+        # leva o jogador de volta ao ponto de respawn, sem perder o progresso
         self.rect.x, self.rect.y = self.respawn_point
-        self.vel_y = 0
-        self.hit_timer = INVULN_FRAMES
+        self.vel_y = 0                  # zera a velocidade de queda
+        self.hit_timer = INVULN_FRAMES  # invulnerável por um tempo logo após renascer
 
     def reiniciar_vidas(self):
-        self.vidas = PLAYER_LIVES
-        self.hits = 0
+        # usado ao começar uma partida nova
+        self.vidas = PLAYER_LIVES  # vidas voltam ao máximo
+        self.hits = 0              # zera o contador de danos
 
     def preso_no_mundo(self, plataformas, mundo):
-        corpo = self.rect.inflate(-8, -8)
-        for p in plataformas:
-            if p.is_solid(mundo) and p.rect.contains(corpo):
-                return True
-        return False
+        # só morre se estiver totalmente dentro de um bloco grande (engolido por ele)
+        corpo = self.rect.inflate(-8, -8)  # tolerância: ~4 px de folga em cada lado
+        for p in plataformas:              # passa por cada plataforma da fase
+            if p.is_solid(mundo) and p.rect.contains(corpo):  # sólida no mundo novo e contém o jogador inteiro
+                return True                # engolido pelo bloco
+        return False                       # não está dentro de nenhum bloco
 
-    def draw(self, screen):
+    def draw(self, screen):                             # desenha o jogador na tela
         pygame.draw.rect(screen, self.color, self.rect)
