@@ -16,6 +16,7 @@ from audio import AudioManager                       # sons do jogo
 import menu  # Módulo das telas de menu, opções, som, controle e game over
 from save_manager import salvar_jogo  # Função para salvar o progresso do jogo
 
+
 def bind_pressionado(bind, keys=None, mouse_pressed=None, evento=None):  # Verifica se uma ação (tecla/mouse) foi ativada
     if not (isinstance(bind, tuple) and len(bind) == 2):  # Garante que o bind seja uma tupla (tipo, código)
         return False  # Retorna falso se o formato for inválido
@@ -38,6 +39,7 @@ def bind_pressionado(bind, keys=None, mouse_pressed=None, evento=None):  # Verif
             return bool(mouse_pressed[idx])  # Verdadeiro se o botão está segurado
 
     return False  # Nenhuma condição satisfeita
+
 
 class Game:  # Classe principal que gerencia o jogo e seus estados
     def __init__(self):  # Inicializa recursos, entidades e estados iniciais
@@ -88,8 +90,8 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
         self.binds = {  # Mapeamento padrão de controles do jogador
             "tras": ("key", pygame.K_a),  # Andar para trás = A
             "frente": ("key", pygame.K_d),  # Andar para frente = D
-            "pular": ("key", pygame.K_w),  # Pular = Espaço
-            "tema": ("key", pygame.K_SPACE),  # Alternar mundo Luz/Sombra = E
+            "pular": ("key", pygame.K_w),  # Pular = W
+            "tema": ("key", pygame.K_SPACE),  # Alternar mundo Luz/Sombra = Espaço
         }
 
         self.tempo_jogo = 0.0  # Cronômetro acumulado da partida em segundos
@@ -119,8 +121,16 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
         else:  # Se não restam vidas
             self.estado = "game_over"  # fim de jogo quando acabarem as vidas
 
+    def avancar_fase(self):  # Carrega a próxima fase quando o jogador entra no portal
+        proximo_numero = self.level.level_number + 1
+        self.level = Level(proximo_numero)
+        self.scoreboard.reset()
+        self.player.respawn_point = self.level.player_spawn
+        self.respawnar()
+
     def reiniciar_partida(self):  # Reinicia a partida completa
         # começa tudo do zero: vidas, danos e posição
+        self.level = Level(1)
         self.player.reiniciar_vidas()                        # vidas e danos voltam ao início
         self.reiniciar_coletaveis()  # Reseta coletáveis e placar
         self.player.respawn_point = self.level.player_spawn  # onde o jogador renasce
@@ -177,6 +187,12 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
 
         collect_touching(self.player.rect, self.level.collectibles, self.scoreboard)  # coleta itens que o jogador toca
 
+        # Verifica se o jogador coletou tudo e entrou no portal
+        if self.level.portal is not None:
+            if self.level.portal.can_enter(self.player.rect, len(self.level.collectibles)):
+                self.avancar_fase()
+                return
+
         for enemy in self.level.enemies:  # passa por cada inimigo e espinho da fase
             enemy.update()                # inimigo dá um passo (espinho não faz nada)
 
@@ -201,6 +217,10 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
         # 4. Desenhar
         self.mundo_surface.fill(bg_color)                        # pinta o fundo no "mundo inteiro" (3000 px), não só na tela
         self.level.draw(self.mundo_surface, self.current_world, self.camera.x)  # fundo (segue a câmera) e plataformas
+
+        if self.level.portal is not None:
+            portal_ativo = len(self.level.collectibles) == 0
+            self.level.portal.draw(self.mundo_surface, ativo=portal_ativo)
 
         for item in self.level.collectibles:  # desenha os coletáveis no mundo inteiro
             item.draw(self.mundo_surface)  # Desenha o item na superfície do mundo

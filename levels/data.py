@@ -6,6 +6,7 @@ from classes.game_object import Platform
 from classes.hazard import Hazard, River
 from classes.enemy import Enemy
 from classes.collectible import LightCrystal, DarkCrystal, PenumbraDust
+from classes.portal import Portal
 
 
 def get_level_1():
@@ -35,12 +36,12 @@ def get_level_1():
         Platform(1095, 530, 185, 130, world=WORLD_SHADOW), # Rocha roxa da transição (130px de altura)
 
         # =====================================================================
-        # ATO 2: VALE DOS ESPINHOS E GALHOS SUSPENSOS
+        # ATO 2: VALE DO RIO E GALHOS SUSPENSOS
         # =====================================================================
         # Tronco cortado neutro (175px de altura: bloqueia o pulo direto de dentro do buraco)
         Platform(1330, 485, 140, 175, world=None),
 
-        # Galhos alternados sobre o fosso (distância horizontal <= 95px entre eles)
+        # Galhos alternados sobre o rio (distância horizontal <= 95px entre eles)
         Platform(1535, 445, 130, 28, world=WORLD_LIGHT),   # 1º galho (Luz)
         Platform(1730, 365, 130, 28, world=WORLD_SHADOW),  # 2º galho mais alto (Sombra)
         Platform(1925, 435, 130, 28, world=WORLD_LIGHT),   # 3º galho de descida (Luz)
@@ -67,13 +68,13 @@ def get_level_1():
         # Cristais de LUZ: só sobre plataformas do mundo da Luz
         LightCrystal(468, 436),      # galho baixo
         LightCrystal(825, 281),      # galho alto
-        LightCrystal(1588, 411),     # 1º galho do fosso
+        LightCrystal(1588, 411),     # 1º galho do rio
         LightCrystal(2508, 426),     # galho 1 da grande árvore
         LightCrystal(2508, 246),     # galho 3 da grande árvore (recompensa o desvio à esquerda)
 
         # Cristais de SOMBRA: só sobre plataformas do mundo da Sombra
         DarkCrystal(643, 356),       # ponte de cipós
-        DarkCrystal(1783, 331),      # 2º galho do fosso
+        DarkCrystal(1783, 331),      # 2º galho do rio
         DarkCrystal(2698, 341),      # galho 2 da grande árvore
         DarkCrystal(2833, 166),      # copa final (y = 200 - 34)
 
@@ -90,10 +91,13 @@ def get_level_1():
         Hazard(640, ground_y - 20, 48, 20, world=WORLD_SHADOW),
         Hazard(810, ground_y - 20, 48, 20, world=WORLD_LIGHT),
         Hazard(865, 315 - 20, 36, 20, world=WORLD_LIGHT),
-        Hazard(1225, 530 - 20, 45, 20, world=WORLD_SHADOW),  # ajustado para y = 530
+        Hazard(1225, 530 - 20, 45, 20, world=WORLD_SHADOW),
 
         Enemy(370, ground_y - ENEMY_SIZE, 345, 730, world=WORLD_LIGHT),
         Enemy(750, ground_y - ENEMY_SIZE, 700, 1065, world=WORLD_SHADOW),
+
+        # --- ATO 2: RIO MORTAL NOS DOIS MUNDOS (x = 1470 até x = 2290) ---
+        River(1470, ground_y - 20, 820, 20),
 
         # --- ATO 3: DEFESA DA GRANDE ÁRVORE ---
         Hazard(2480, ground_y - 20, 60, 20, world=WORLD_SHADOW),
@@ -103,14 +107,12 @@ def get_level_1():
         # Guarda da raiz da Grande Árvore
         Enemy(2520, ground_y - ENEMY_SIZE, 2420, 2960, world=WORLD_SHADOW),
 
-        # Guarda da Copa Final (ajustado para y = 200, deixando 110px livres à esquerda)
-        Enemy(2845, 200 - ENEMY_SIZE, 2830, 2960, world=WORLD_SHADOW),
+        # Guarda da Copa Final (patrulha entre 2810 e 2895, sem cobrir o portal em 2905)
+        Enemy(2830, 200 - ENEMY_SIZE, 2810, 2895, world=WORLD_SHADOW),
     ]
 
-    # --- ATO 2: RIO MORTAL NOS DOIS MUNDOS (x = 1470 até x = 2290) ---
-    # Preenche todo o vão entre o tronco cortado e a Grande Árvore (caiu = morreu)
-    # (mesma área que a antiga fileira de espinhos, agora desenhada como um rio)
-    enemies.append(River(1470, ground_y - 20, 2290 - 1470, 20))
+    # Portal no canto direito da Copa Final (topo da plataforma em y = 200 -> 200 - 64 = 136)
+    portal = Portal(2905, 200 - 64)
 
     return {
         "name": "Floresta dos Elfos",
@@ -118,4 +120,22 @@ def get_level_1():
         "platforms": platforms,
         "collectibles": collectibles,
         "enemies": enemies,
+        "portal": portal,
+    }
+
+
+def get_level_2():
+    """Base provisória da Fase 2 (Caverna dos Anões) para a transição do portal."""
+    ground_height = 60
+    ground_y = SCREEN_HEIGHT - ground_height
+
+    return {
+        "name": "Caverna dos Anões",
+        "player_spawn": (130, ground_y - PLAYER_SIZE),
+        "platforms": [
+            Platform(0, ground_y, LEVEL_WIDTH, ground_height, world=None),
+        ],
+        "collectibles": [],
+        "enemies": [],
+        "portal": None,
     }
