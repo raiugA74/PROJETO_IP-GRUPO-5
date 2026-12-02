@@ -125,17 +125,124 @@ def get_level_1():
 
 
 def get_level_2():
-    """Base provisória da Fase 2 (Caverna dos Anões) para a transição do portal."""
+    """Fase 2: Caverna dos Anões — poço inicial, rio subterrâneo em 2 andares e ponte do guarda."""
     ground_height = 60
-    ground_y = SCREEN_HEIGHT - ground_height
+    ground_y = SCREEN_HEIGHT - ground_height  # y = 660 (solo da caverna)
+
+    # Nasce no canto esquerdo, na entrada do poço da mina
+    player_spawn = (90, ground_y - PLAYER_SIZE)
+
+    platforms = [
+        # --- CHÃO PRINCIPAL DA CAVERNA (Aparece na Luz e na Sombra) ---
+        Platform(0, ground_y, LEVEL_WIDTH, ground_height, world=None),
+
+        # =====================================================================
+        # ATO 1: CHAMINÉ DA MINA E GALERIA FECHADA SUBTERRÂNEA
+        # =====================================================================
+        # Paredão neutro que bloqueia a passagem pelo chão (obriga a escalar à esquerda)
+        Platform(330, 340, 85, 320, world=None),
+
+        # Degraus de escalada do poço (alternando Luz e Sombra até o topo do paredão)
+        Platform(165, 555, 115, 28, world=WORLD_LIGHT),    # 1º degrau (Luz)
+        Platform(35, 455, 115, 28, world=WORLD_SHADOW),    # 2º degrau (Sombra)
+        Platform(185, 355, 120, 28, world=WORLD_LIGHT),    # 3º degrau (Luz - alcança y = 340)
+
+        # Galeria fechada logo após o paredão:
+        Platform(415, 450, 260, 28, world=WORLD_SHADOW),   # Teto da galeria (só existe na Sombra!)
+        Platform(500, 555, 90, 28, world=None),            # Plataforma suspensa central (permite alcançar o teto y = 450)
+        Platform(675, 480, 155, 180, world=None),          # Parede leste da galeria (neutro nos dois mundos)
+
+        # =====================================================================
+        # ATO 2: RIO SUBTERRÂNEO E PASSARELAS EM DOIS ANDARES
+        # =====================================================================
+        # Andar Superior (Mundo da Luz — rota alta sobre o rio subterrâneo)
+        Platform(910, 360, 130, 28, world=WORLD_LIGHT),    # 1ª passarela superior (Luz)
+        Platform(1150, 300, 135, 28, world=WORLD_LIGHT),   # 2ª passarela superior (Luz)
+        Platform(1410, 260, 130, 28, world=WORLD_LIGHT),   # 3ª passarela superior (Luz)
+        Platform(1660, 330, 130, 28, world=WORLD_LIGHT),   # 4ª passarela superior (Luz)
+
+        # Andar Inferior (Mundo da Sombra — pontes próximas ao nível da água)
+        Platform(1020, 505, 180, 28, world=WORLD_SHADOW),  # 1ª ponte inferior (Sombra)
+        Platform(1290, 465, 200, 28, world=WORLD_SHADOW),  # 2ª ponte inferior (Sombra - com guarda)
+        Platform(1560, 515, 180, 28, world=WORLD_SHADOW),  # 3ª ponte inferior (Sombra)
+
+        # Pilar neutro de chegada após o rio subterrâneo (y = 430)
+        Platform(1860, 430, 130, 230, world=None),
+
+        # =====================================================================
+        # ATO 3: PONTE DE ROCHA DO ANÃO E SUBIDA FINAL AO PORTAL
+        # =====================================================================
+        Platform(2040, 390, 115, 28, world=WORLD_LIGHT),   # Degrau de entrada (Luz)
+
+        # Plataforma grande central (340px de largura, neutra nos dois mundos)
+        Platform(2210, 370, 340, 32, world=None),
+
+        # Plataforma suspensa (Sombra): obrigatória para alcançar o cristal alto em y = 145
+        Platform(2325, 265, 115, 28, world=WORLD_SHADOW),
+
+        # Conexão da ponte grande até o Santuário Superior do portal
+        Platform(2605, 285, 125, 28, world=WORLD_LIGHT),   # Degrau de conexão (Luz)
+        Platform(2775, 195, 205, 32, world=WORLD_SHADOW),  # Santuário do Portal (Sombra - y = 195)
+    ]
+
+    collectibles = [
+        # x = esquerda da plataforma + metade da largura - 12 | y = topo da plataforma - 34
+
+        # --- ATO 1: POÇO E GALERIA FECHADA ---
+        DarkCrystal(78, 421),          # 2º degrau da chaminé (Sombra)
+        LightCrystal(533, 626),        # chão da galeria fechada (Luz - abaixo da plataforma central)
+        DarkCrystal(533, 416),         # em cima do teto da galeria (Sombra)
+
+        # --- ATO 2: RIO SUBTERRÂNEO EM DOIS ANDARES ---
+        LightCrystal(1205, 266),       # 2ª passarela superior (Luz)
+        LightCrystal(1463, 226),       # 3ª passarela superior (Luz)
+        DarkCrystal(1098, 471),        # 1ª ponte inferior (Sombra)
+        DarkCrystal(1378, 431),        # 2ª ponte inferior (Sombra)
+        DarkCrystal(1638, 481),        # 3ª ponte inferior (Sombra)
+        PenumbraDust(1913, 396),       # pilar neutro após o rio
+
+        # --- ATO 3: PONTE DO ANÃO E SUBIDA FINAL ---
+        LightCrystal(2085, 356),       # degrau de entrada (Luz)
+        PenumbraDust(2368, 336),       # centro da ponte grande neutra
+        DarkCrystal(2370, 145),        # cristal alto acima da plataforma suspensa (Sombra)
+        LightCrystal(2655, 251),       # degrau de conexão (Luz)
+        DarkCrystal(2830, 161),        # santuário do portal (Sombra - y = 195 - 34)
+    ]
+
+    enemies = [
+        # --- ATO 1: ESPINHO DA ENTRADA E GUARDAS LIVRES NA GALERIA ---
+        Hazard(235, ground_y - 20, 50, 20, world=WORLD_SHADOW),
+        Enemy(610, ground_y - ENEMY_SIZE, 420, 670, world=WORLD_LIGHT),   # patrulha a galeria toda na Luz
+        Enemy(440, ground_y - ENEMY_SIZE, 420, 670, world=WORLD_SHADOW),  # patrulha a galeria toda na Sombra
+
+        # --- ATO 2: RIO SUBTERRÂNEO MORTAL NOS DOIS MUNDOS (x = 830 até x = 1860) ---
+        River(830, ground_y - 20, 1030, 20),
+
+        Hazard(1250, 300 - 20, 30, 20, world=WORLD_LIGHT),              # espinho na ponta da 2ª passarela
+        Enemy(1310, 465 - ENEMY_SIZE, 1295, 1475, world=WORLD_SHADOW),  # guarda na 2ª ponte inferior
+
+        # --- ATO 3: ESPINHOS NO FUNDO DA CAVERNA E GUARDA DA PONTE GRANDE ---
+        Hazard(2080, ground_y - 20, 55, 20, world=WORLD_LIGHT),
+        Hazard(2310, ground_y - 20, 55, 20, world=WORLD_SHADOW),
+        Hazard(2540, ground_y - 20, 55, 20, world=WORLD_LIGHT),
+        Hazard(2770, ground_y - 20, 55, 20, world=WORLD_SHADOW),
+
+        # Patrulhas no fundo da caverna (caso o jogador caia das plataformas)
+        Enemy(2150, ground_y - ENEMY_SIZE, 2010, 2500, world=WORLD_SHADOW),
+        Enemy(2620, ground_y - ENEMY_SIZE, 2480, 2960, world=WORLD_LIGHT),
+
+        # Guarda da Ponte Grande (futuro Anão Rabugento! Patrulha entre 2220 e 2535 na Luz)
+        Enemy(2230, 370 - ENEMY_SIZE, 2220, 2535, world=WORLD_LIGHT),
+    ]
+
+    # Portal no canto direito do Santuário Superior (topo em y = 195 -> 195 - 64 = 131)
+    portal = Portal(2915, 195 - 64)
 
     return {
         "name": "Caverna dos Anões",
-        "player_spawn": (130, ground_y - PLAYER_SIZE),
-        "platforms": [
-            Platform(0, ground_y, LEVEL_WIDTH, ground_height, world=None),
-        ],
-        "collectibles": [],
-        "enemies": [],
-        "portal": None,
+        "player_spawn": player_spawn,
+        "platforms": platforms,
+        "collectibles": collectibles,
+        "enemies": enemies,
+        "portal": portal,
     }
