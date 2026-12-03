@@ -3,7 +3,7 @@ from constants import (
     WORLD_LIGHT, WORLD_SHADOW
 )
 from classes.game_object import Platform
-from classes.hazard import Hazard, River
+from classes.hazard import Hazard, River, SpikePit
 from classes.enemy import Enemy
 from classes.collectible import LightCrystal, DarkCrystal, PenumbraDust
 from classes.portal import Portal
@@ -215,8 +215,9 @@ def get_level_2():
         Enemy(610, ground_y - ENEMY_SIZE, 420, 670, world=WORLD_LIGHT),   # patrulha a galeria toda na Luz
         Enemy(440, ground_y - ENEMY_SIZE, 420, 670, world=WORLD_SHADOW),  # patrulha a galeria toda na Sombra
 
-        # --- ATO 2: RIO SUBTERRÂNEO MORTAL NOS DOIS MUNDOS (x = 830 até x = 1860) ---
-        River(830, ground_y - 20, 1030, 20),
+        # --- ATO 2: FOSSO DE CRISTAIS MORTAL NOS DOIS MUNDOS (x = 830 até x = 1860) ---
+        # (antes era um rio subterrâneo; trocado por cristais pontudos, que combinam mais com a caverna)
+        SpikePit(830, ground_y - 20, 1030, 20),
 
         Hazard(1250, 300 - 20, 30, 20, world=WORLD_LIGHT),              # espinho na ponta da 2ª passarela
         Enemy(1310, 465 - ENEMY_SIZE, 1295, 1475, world=WORLD_SHADOW),  # guarda na 2ª ponte inferior
