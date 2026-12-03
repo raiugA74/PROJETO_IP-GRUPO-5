@@ -12,7 +12,7 @@ class Player:
         self.color = PLAYER_COLOR
         self.vel_y = 0            # velocidade vertical (positivo = descendo)
         self.on_ground = False    # True quando está pisando em algo
-        self.coyote_timer = 0.5   # aceleração horizontal
+        self.coyote_timer = 0.5   # tempo extra para pular logo depois de sair da borda
         # vidas e dano
         self.vidas = PLAYER_LIVES                         # vidas restantes
         self.hits = 0                                     # quantas vezes tomou dano
@@ -93,6 +93,7 @@ class Player:
         if self.rect.bottom >= LEVEL_HEIGHT:   # tocou o chão do mapa ai pode pular
             self.vel_y = 0
             self.on_ground = True
+            self.on_ground = False  # correção de pulo duplo 
 
     def atualizar_invulnerabilidade(self):
         if self.hit_timer > 0:   # se ainda está no tempo de espera...
