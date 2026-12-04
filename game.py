@@ -234,18 +234,14 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
         area = pygame.Rect(int(self.camera.x), int(self.camera.y), SCREEN_WIDTH, SCREEN_HEIGHT)  # Define retângulo visível da câmera
         self.screen.blit(self.mundo_surface, (0, 0), area)  # cola esse recorte na tela, começando no canto (0, 0)
 
-        self.scoreboard.draw(self.screen, self.font)  # placar direto na tela, por isso fica parado (não anda com a câmera)
-
-        # vidas no canto direito como contador numérico (talvez três corações representem melhor)
-        texto_vidas = self.font.render(f"Vidas: {self.player.vidas}", True, (255, 255, 255))  # Renderiza texto de vidas
-        self.screen.blit(texto_vidas, (SCREEN_WIDTH - 140, 10))  # Desenha contador de vidas no canto superior direito
+        self.scoreboard.draw(self.screen, self.font, self.player.vidas, self.current_world)  # mostra o placar junto as vidas em formato de coração
 
         # Formata o tempo em MM:SS
         segundos_totais = int(self.tempo_jogo)  # Converte tempo decorrido para segundos inteiros
         minutos = segundos_totais // 60  # Calcula minutos completos
         segundos = segundos_totais % 60  # Calcula segundos restantes
         texto_tempo = self.font.render(f"Tempo: {minutos:02d}:{segundos:02d}", True, (255, 255, 255))  # Renderiza cronômetro formatado
-        self.screen.blit(texto_tempo, (SCREEN_WIDTH - 140, 38))  # Desenha cronômetro abaixo das vidas
+        self.screen.blit(texto_tempo, (SCREEN_WIDTH - 140, 50))  # Desenha cronômetro abaixo das vidas
         pygame.display.flip()  # Atualiza o display com tudo que foi desenhado no quadro
 
         self.clock.tick(FPS)  # limita a 60 quadros por segundo
