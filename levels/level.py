@@ -1,9 +1,10 @@
-from levels.data import get_level_1, get_level_2
+from levels.data import get_level_1, get_level_2, get_level_3  # ADIÇÃO: importa get_level_3 para carregar a Fase 3
 from levels.level_art import tema  # visual da fase (imagens de fundo e plataformas)
 
 TEMA_DA_FASE = {
     1: "floresta",
     2: "masmorra",  # tema já pronto em levels/level_art.py para testar a transição
+    3: "masmorra",  # ADIÇÃO: associa a Fase 3 ao tema visual da Masmorra (fundo, tochas e tiles)
 }
 
 
@@ -11,7 +12,10 @@ class Level:
     def __init__(self, level_number=1):
         self.level_number = level_number
 
-        if level_number == 2:
+        # ADIÇÃO: verifica se o número da fase é 3 antes de checar a Fase 2 e a Fase 1
+        if level_number == 3:
+            data = get_level_3()  # ADIÇÃO: carrega o dicionário de plataformas, itens, inimigos e portal da Fase 3
+        elif level_number == 2:
             data = get_level_2()
         else:
             data = get_level_1()
@@ -30,7 +34,10 @@ class Level:
 
     def reset_collectibles(self):
         # recria os coletáveis da fase (usado quando o jogador morre ou dá game over)
-        if self.level_number == 2:
+        # ADIÇÃO: garante que, ao morrer ou reiniciar na Fase 3, os coletáveis dela sejam recriados
+        if self.level_number == 3:
+            data = get_level_3()  # ADIÇÃO: recarrega a lista original de coletáveis da Fase 3
+        elif self.level_number == 2:
             data = get_level_2()
         else:
             data = get_level_1()
