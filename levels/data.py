@@ -165,6 +165,7 @@ def get_level_2():
         Platform(1020, 505, 180, 28, world=WORLD_SHADOW),  # 1ª ponte inferior (Sombra)
         Platform(1290, 465, 200, 28, world=WORLD_SHADOW),  # 2ª ponte inferior (Sombra - com guarda)
         Platform(1560, 515, 180, 28, world=WORLD_SHADOW),  # 3ª ponte inferior (Sombra)
+        
 
         # Pilar neutro de chegada após o rio subterrâneo (y = 430)
         Platform(1860, 430, 130, 230, world=None),
@@ -220,7 +221,10 @@ def get_level_2():
         SpikePit(830, ground_y - 20, 1030, 20),
 
         Hazard(1250, 300 - 20, 30, 20, world=WORLD_LIGHT),              # espinho na ponta da 2ª passarela
+        Hazard(1710, 330 - 20, 30, 20, world=WORLD_LIGHT),   # espinho que obriga a pular antes de sair da passarela
         Enemy(1310, 465 - ENEMY_SIZE, 1295, 1475, world=WORLD_SHADOW),  # guarda na 2ª ponte inferior
+        Enemy(1120, 505 - ENEMY_SIZE, 1085, 1195, world=WORLD_SHADOW, speed=1),  # guarda da 1ª ponte inferior
+        Enemy(1660, 515 - ENEMY_SIZE, 1625, 1735, world=WORLD_SHADOW, speed=1),  # guarda da 3ª ponte inferior
 
         # --- ATO 3: ESPINHOS NO FUNDO DA CAVERNA E GUARDA DA PONTE GRANDE ---
         Hazard(2080, ground_y - 20, 55, 20, world=WORLD_LIGHT),
@@ -231,6 +235,7 @@ def get_level_2():
         # Patrulhas no fundo da caverna (caso o jogador caia das plataformas)
         Enemy(2150, ground_y - ENEMY_SIZE, 2010, 2500, world=WORLD_SHADOW),
         Enemy(2620, ground_y - ENEMY_SIZE, 2480, 2960, world=WORLD_LIGHT),
+        
 
         # Guarda da Ponte Grande (futuro Anão Rabugento! Patrulha entre 2220 e 2535 na Luz)
         Enemy(2230, 370 - ENEMY_SIZE, 2220, 2535, world=WORLD_LIGHT),
