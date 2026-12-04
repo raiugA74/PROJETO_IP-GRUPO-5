@@ -15,7 +15,8 @@ from classes.sprite_sheet import PlayerAnimator      # animação do jogador
 from audio import AudioManager                       # sons do jogo
 import menu  # Módulo das telas de menu, opções, som, controle e game over
 from save_manager import salvar_jogo  # Função para salvar o progresso do jogo
-
+import story  # Módulo da tela de história e narrativa do jogo
+from idiomas import tr  # Função de tradução (pt / en)
 
 def bind_pressionado(bind, keys=None, mouse_pressed=None, evento=None):  # Verifica se uma ação (tecla/mouse) foi ativada
     if not (isinstance(bind, tuple) and len(bind) == 2):  # Garante que o bind seja uma tupla (tipo, código)
@@ -145,6 +146,9 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
             if self.estado == "menu":  # Tela do menu principal
                 menu.tela_menu(self)  # Executa tela de menu
 
+            elif self.estado == "historia":  # Tela de história
+                story.tela_historia(self)  # Executa tela de história
+
             elif self.estado == "opções":  # Tela de opções
                 menu.tela_opcoes(self)  # Executa tela de opções
 
@@ -153,9 +157,15 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
 
             elif self.estado == "controle":  # Tela de controle
                 menu.tela_controle(self)  # Executa tela de controle
+            # novo
+            elif self.estado == "idioma":  # Tela de idioma  
+                menu.tela_idioma(self)  # Executa tela de idioma
 
             elif self.estado == "game_over":  # Tela de game over
                 menu.tela_game_over(self)  # Executa tela de game over
+            # novo
+            elif self.estado == "vitoria":  # Tela de vitória
+                menu.tela_vitoria(self)  # Executa tela de vitória
 
             elif self.estado == "jogo":  # Gameplay principal
                 self.tela_jogo()  # Executa um quadro da fase
@@ -236,16 +246,16 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
 
         self.scoreboard.draw(self.screen, self.font)  # placar direto na tela, por isso fica parado (não anda com a câmera)
 
-        # vidas no canto direito como contador numérico (talvez três corações representem melhor)
-        texto_vidas = self.font.render(f"Vidas: {self.player.vidas}", True, (255, 255, 255))  # Renderiza texto de vidas
-        self.screen.blit(texto_vidas, (SCREEN_WIDTH - 140, 10))  # Desenha contador de vidas no canto superior direito
+        # vidas no canto direito como contador numérico
+        texto_vidas = self.font.render(f"{tr(self, 'vidas')}: {self.player.vidas}", True, (255, 255, 255)) # Renderiza o texto de vidas com a fonte definida, mostrando o número de vidas restantes do jogador
+        self.screen.blit(texto_vidas, (SCREEN_WIDTH - 140, 10)) # Desenha o texto de vidas no canto superior direito da tela
 
-        # Formata o tempo em MM:SS
-        segundos_totais = int(self.tempo_jogo)  # Converte tempo decorrido para segundos inteiros
-        minutos = segundos_totais // 60  # Calcula minutos completos
-        segundos = segundos_totais % 60  # Calcula segundos restantes
-        texto_tempo = self.font.render(f"Tempo: {minutos:02d}:{segundos:02d}", True, (255, 255, 255))  # Renderiza cronômetro formatado
-        self.screen.blit(texto_tempo, (SCREEN_WIDTH - 140, 38))  # Desenha cronômetro abaixo das vidas
+        # Formata o tempo em MM:SS (teve alterações)
+        segundos_totais = int(self.tempo_jogo) # Converte o tempo de jogo em segundos inteiros
+        minutos = segundos_totais // 60 # Calcula os minutos totais
+        segundos = segundos_totais % 60 # Calcula os segundos restantes após os minutos
+        texto_tempo = self.font.render(f"{tr(self, 'tempo')}: {minutos:02d}:{segundos:02d}", True, (255, 255, 255)) # Renderiza o texto do tempo no formato MM:SS
+        self.screen.blit(texto_tempo, (SCREEN_WIDTH - 140, 38)) # Desenha o texto do tempo no canto superior direito da tela, abaixo do contador de vidas
         pygame.display.flip()  # Atualiza o display com tudo que foi desenhado no quadro
 
         self.clock.tick(FPS)  # limita a 60 quadros por segundo
