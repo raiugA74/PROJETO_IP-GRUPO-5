@@ -10,7 +10,6 @@ from classes.player import Player                    # a classe do jogador
 from classes.scoreboard import Scoreboard            # a classe do placar
 from classes.collectible import collect_touching     # coleta de itens
 from classes.camera import Camera                    # camera que se move
-from classes.hud import desenhar_vidas               # corações das vidas
 from levels.level import Level                       # a classe da fase
 from classes.sprite_sheet import PlayerAnimator      # animação do jogador
 from audio import AudioManager                       # sons do jogo
@@ -237,8 +236,9 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
 
         self.scoreboard.draw(self.screen, self.font)  # placar direto na tela, por isso fica parado (não anda com a câmera)
 
-        # vidas no canto direito como três corações
-        desenhar_vidas(self.screen, self.player.vidas, SCREEN_WIDTH - 140, 10)
+        # vidas no canto direito como contador numérico (talvez três corações representem melhor)
+        texto_vidas = self.font.render(f"Vidas: {self.player.vidas}", True, (255, 255, 255))  # Renderiza texto de vidas
+        self.screen.blit(texto_vidas, (SCREEN_WIDTH - 140, 10))  # Desenha contador de vidas no canto superior direito
 
         # Formata o tempo em MM:SS
         segundos_totais = int(self.tempo_jogo)  # Converte tempo decorrido para segundos inteiros
