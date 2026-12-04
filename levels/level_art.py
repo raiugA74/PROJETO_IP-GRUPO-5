@@ -64,7 +64,30 @@ TEMAS = {
         "tochas": [(230, 152), (1005, 402), (1550, 175), (1727, 410)],  # posição na imagem original
         "particulas": False,
         "brilho_luz": (255, 150, 60), "brilho_sombra": (80, 140, 255),
-        "espinhos": {"light": "espinho_masmorra.png", "shadow": "espinho_pedra.png"},
+        "espinhos": {"light": "espinho_masmorra.png", "shadow": "espinho_masmorra.png"},
+        "escurecer_espinho_sombra": (150, 105, 225),
+        "fosso_espinho": "espinho_masmorra.png",   # fossos com os espinhos vermelhos
+        "fosso_uma_fileira": True,
+        "clarear_espinho_sombra": True,            # o vermelho fica escuro demais quando vira roxo
+        # monstros de assets/images/monstros/<nome>_luz.png e <nome>_sombra.png (True = flutua)
+        "monstros": [("esqueleto", False), ("mago", False), ("golem", False), ("gosma", False),
+                     ("aranha", False), ("mimico", False), ("chama", True), ("olho", True), ("fantasma", True)],
+    },
+    "caverna": {
+        "fundo": "caverna_fundo.jpg", "fundo_zoom": 660 / 545, "fundo_corte_x": 0,
+        "tiles": "caverna_tiles.jpg", "recorte_pela_borda": True,
+        "tampa": (498, 41, 244, 34), "superficie": 3, "ponta_esq": 26, "ponta_dir": 26,
+        "corpo": (1156, 76, 86, 58),
+        "ponte": (776, 72, 114, 50),
+        "zoom_pecas": 0.95,
+        "escurecer_luz": (165, 165, 180),
+        "cor_sombra": (150, 115, 235),
+        "cor_sombra_plat": (205, 175, 255),
+        "tochas": [],
+        "particulas": True,                     # faíscas azuis (Luz) / roxas (Sombra)
+        "brilho_luz": (110, 210, 255), "brilho_sombra": (190, 110, 255),
+        "espinhos": {"light": "espinho_pedra.png", "shadow": "espinho_pedra.png"},
+        "escurecer_espinho_sombra": (150, 105, 225),
     },
 }
 
@@ -85,6 +108,25 @@ def _sem_fundo(sup, limite=30):
             r, g, b, a = sup.get_at((x, y))
             if max(r, g, b) < limite:
                 sup.set_at((x, y), (0, 0, 0, 0))
+    return sup
+
+
+def _sem_fundo_pela_borda(sup, limite=30):
+    # igual ao _sem_fundo, mas só apaga o escuro que está ligado à borda do recorte
+    # (as frestas escuras de dentro das pedras continuam)
+    sup = sup.copy()
+    w, h = sup.get_size()
+    vistos = set()
+    pilha = [(x, y) for x in range(w) for y in (0, h - 1)] + [(x, y) for y in range(h) for x in (0, w - 1)]
+    while pilha:
+        x, y = pilha.pop()
+        if (x, y) in vistos or not (0 <= x < w and 0 <= y < h):
+            continue
+        if max(sup.get_at((x, y))[:3]) >= limite:
+            continue
+        vistos.add((x, y))
+        sup.set_at((x, y), (0, 0, 0, 0))
+        pilha += [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
     return sup
 
 
@@ -241,7 +283,15 @@ CORES_ESPINHOS = {
 ALTURA_DESENHO_ESPINHO = 1.7   # o desenho é 70% mais alto que a área que machuca (as pontas sobem um pouco)
 
 
-def construir_espinhos_imagem(arquivo, largura, altura, escurecer=None):
+def _tingir_espinho(s, cor, clarear=False):
+    """Versão roxa do espinho (mundo da Sombra); clarear = dobra o brilho para espinhos escuros."""
+    s = _tingir(s, cor)
+    if clarear:
+        s.blit(s.copy(), (0, 0), special_flags=pygame.BLEND_RGB_ADD)
+    return s
+
+
+def construir_espinhos_imagem(arquivo, largura, altura, escurecer=None, clarear=False):
     """Espinhos a partir da imagem: se a área for larga, repete o desenho lado a lado."""
     try:
         img = pygame.image.load("assets/images/espinhos/" + arquivo).convert_alpha()
@@ -258,7 +308,7 @@ def construir_espinhos_imagem(arquivo, largura, altura, escurecer=None):
         s.blit(pygame.transform.smoothscale(img, (w, alt)), (x, 0))
         x += w
     if escurecer is not None:   # versão do mundo da Sombra: tira a cor e pinta de roxo escuro
-        s = _tingir(s, escurecer)
+        s = _tingir_espinho(s, escurecer, clarear)
     # contorno escuro em volta, pra o perigo se destacar da grama e do chão
     silhueta = pygame.mask.from_surface(s, 60).to_surface(setcolor=(12, 8, 10, 255), unsetcolor=(0, 0, 0, 0))
     final = pygame.Surface((largura + 2, alt + 2), pygame.SRCALPHA)
@@ -281,10 +331,25 @@ def construir_fosso_cristais(nome_tema, largura, world):
         pygame.draw.line(s, cor, (0, i), (largura, i))
     pygame.draw.line(s, (10, 8, 14), (0, topo_buraco), (largura, topo_buraco), 2)   # borda do buraco
 
+    arquivo = TEMAS[nome_tema].get("fosso_espinho", "espinho_pedra_grande.png")   # cada tema tem o seu
     try:
-        cristal = pygame.image.load("assets/images/espinhos/espinho_pedra_grande.png").convert_alpha()
+        cristal = pygame.image.load("assets/images/espinhos/" + arquivo).convert_alpha()
     except (pygame.error, FileNotFoundError):
-        print("Imagem não encontrada: assets/images/espinhos/espinho_pedra_grande.png")
+        print("Imagem não encontrada: assets/images/espinhos/" + arquivo)
+        return s
+
+    cfg = TEMAS[nome_tema]
+    cor_sombra = cfg.get("escurecer_espinho_sombra")
+    if cfg.get("fosso_uma_fileira"):   # armadilha com base: uma fileira só, lado a lado
+        alt = 78
+        n = max(1, round(largura / (alt * cristal.get_width() / cristal.get_height())))
+        x = 0
+        for i in range(n):
+            w = round(largura * (i + 1) / n) - x
+            s.blit(pygame.transform.smoothscale(cristal, (w, alt)), (x, alt_total - 4 - alt))
+            x += w
+        if world != WORLD_LIGHT and cor_sombra:
+            s = _tingir_espinho(s, cor_sombra, cfg.get("clarear_espinho_sombra"))
         return s
 
     rnd = random.Random(largura)
@@ -301,9 +366,8 @@ def construir_fosso_cristais(nome_tema, largura, world):
             s.blit(peca, (x, base_y - alt))
             x += round(larg * rnd.uniform(0.55, 0.75))
 
-    cor_sombra = TEMAS[nome_tema].get("escurecer_espinho_sombra")
     if world != WORLD_LIGHT and cor_sombra:
-        s = _tingir(s, cor_sombra)
+        s = _tingir_espinho(s, cor_sombra, cfg.get("clarear_espinho_sombra"))
     return s
 
 
@@ -311,7 +375,8 @@ def construir_espinhos(nome_tema, largura, altura, world):
     arquivo = TEMAS[nome_tema].get("espinhos", {}).get("light" if world == WORLD_LIGHT else "shadow")
     if arquivo:
         escurecer = TEMAS[nome_tema].get("escurecer_espinho_sombra") if world != WORLD_LIGHT else None
-        s = construir_espinhos_imagem(arquivo, largura, altura, escurecer)
+        s = construir_espinhos_imagem(arquivo, largura, altura, escurecer,
+                                      TEMAS[nome_tema].get("clarear_espinho_sombra"))
         if s is not None:
             return s
     # sem imagem: espinhos desenhados por código
@@ -395,7 +460,37 @@ _FANTASMA = [
     ".OGO.OGO.OGO..",
     "..O...O...O...",
 ]
+_ANAO = [   # anão gordinho de capacete com a picareta na mão (18x18, olhando pra direita)
+    "...........OOOOOO.",
+    "...OOOOO..OMMMMMMO",
+    "..OHHHHHO..OOWOOO.",
+    ".OHHHHHLHO...W....",
+    ".OOOOOOOOOO..W....",
+    "..OSSSESNO...W....",
+    "..OBSSSSNO...W....",
+    ".OBBBBBBBBO..W....",
+    ".OBBBBBBBBOOSW....",
+    "OTTTBBBBBTTTSW....",
+    "OTTTTBBBTTTTOW....",
+    "OTTTTTTTTTTO.W....",
+    "OKKKKKGGKKKO.W....",
+    "OTTTTTTTTTTO.W....",
+    ".OPPPPPPPPO..W....",
+    ".OPPPO.OPPPO.W....",
+    ".OFFFFOOFFFFO.....",
+    ".OOOOOO.OOOOOO....",
+]
 INIMIGOS = {
+    ("caverna", "light"): (_ANAO, {"O": (35, 22, 18), "H": (170, 172, 186), "L": (255, 232, 120),
+                                   "S": (240, 190, 150), "E": (20, 14, 14), "N": (222, 140, 110),
+                                   "B": (222, 112, 40), "T": (172, 42, 42), "K": (92, 56, 30),
+                                   "G": (250, 202, 60), "P": (82, 72, 112), "F": (102, 62, 30),
+                                   "W": (152, 102, 52), "M": (205, 210, 222)}, False),
+    ("caverna", "shadow"): (_ANAO, {"O": (20, 8, 36), "H": (130, 116, 186), "L": (240, 180, 255),
+                                    "S": (196, 166, 232), "E": (255, 90, 255), "N": (170, 136, 214),
+                                    "B": (168, 96, 236), "T": (104, 58, 170), "K": (60, 32, 96),
+                                    "G": (236, 196, 255), "P": (76, 52, 130), "F": (56, 34, 90),
+                                    "W": (130, 100, 170), "M": (214, 204, 255)}, False),
     ("floresta", "light"): (_COGUMELO, {"O": (40, 20, 20), "R": (206, 56, 48), "W": (250, 240, 220),
                                         "S": (238, 222, 190), "E": (20, 14, 14), "M": (130, 60, 60),
                                         "F": (120, 80, 50)}, False),
@@ -410,12 +505,22 @@ INIMIGOS = {
 
 def construir_inimigo(nome_tema, world, tamanho):
     linhas, cores, _ = INIMIGOS[(nome_tema, "light" if world == WORLD_LIGHT else "shadow")]
-    spr = pygame.Surface((14, 16), pygame.SRCALPHA)
+    w, h = len(linhas[0]), len(linhas)
+    spr = pygame.Surface((w, h), pygame.SRCALPHA)
     for y, linha in enumerate(linhas):
         for x, c in enumerate(linha):
             if c in cores:
                 spr.set_at((x, y), cores[c])
-    return pygame.transform.scale(spr, (tamanho * 14 // 16, tamanho))
+    return pygame.transform.scale(spr, (tamanho * w // h, tamanho))
+
+
+def construir_monstro(nome, world, tamanho):
+    """Monstro da masmorra a partir da imagem (versão dourada na Luz, roxa na Sombra)."""
+    img = _carregar("../monstros/%s_%s.png" % (nome, "luz" if world == WORLD_LIGHT else "sombra"))
+    if img is None:
+        return None
+    fator = tamanho / max(img.get_height(), img.get_width() * 0.85)
+    return pygame.transform.smoothscale(img, (round(img.get_width() * fator), round(img.get_height() * fator)))
 
 
 # ---------------------------------------------------------------------------
@@ -512,7 +617,7 @@ class LevelTheme:
         self.carregado = True
         cfg = self.cfg
 
-        imagem_fundo = _carregar(cfg["fundo"])
+        imagem_fundo = _carregar(cfg["fundo"]) if cfg["fundo"] else None
         for world in (WORLD_LIGHT, "shadow"):
             self.fundos[world] = construir_fundo(imagem_fundo, cfg, world)
         self.brilhos[WORLD_LIGHT] = _brilho_radial(cfg["brilho_luz"], 110)
@@ -536,13 +641,14 @@ class LevelTheme:
         folha = _carregar(cfg["tiles"])
         if folha is not None:
             z = cfg["zoom_pecas"]
+            recortar = _sem_fundo_pela_borda if cfg.get("recorte_pela_borda") else _sem_fundo
             self.pecas = {
-                "tampa": _escalar(_sem_fundo(folha.subsurface(cfg["tampa"])), z),
+                "tampa": _escalar(recortar(folha.subsurface(cfg["tampa"])), z),
                 "superficie": round(cfg["superficie"] * z),
                 "ponta_esq": round(cfg["ponta_esq"] * z),
                 "ponta_dir": round(cfg["ponta_dir"] * z),
                 "corpo": _escalar(folha.subsurface(cfg["corpo"]).copy(), z),
-                "ponte": _escalar(_sem_fundo(folha.subsurface(cfg["ponte"])), z),
+                "ponte": _escalar(recortar(folha.subsurface(cfg["ponte"])), z),
             }
 
     def draw_background(self, screen, world, camera_x=0):
@@ -693,17 +799,36 @@ class LevelTheme:
         x = hazard.rect.centerx - img.get_width() // 2
         screen.blit(img, (x, hazard.rect.bottom - img.get_height() + 1))  # apoiado no chão
 
+    def numerar_inimigos(self, inimigos):
+        # numera só os inimigos de verdade (a lista também pode ter espinhos)
+        i = 0
+        for e in inimigos:
+            if hasattr(e, "left_limit"):
+                e.indice_visual = i
+                i += 1
+
     def draw_enemy(self, screen, enemy, world):
-        chave = ("ini", enemy.rect.size, world)
-        if chave not in self.cache:
-            # desenhado maior que a colisão (ESCALA_INIMIGO), igual ao jogador
-            self.cache[chave] = construir_inimigo(self.nome, world, round(enemy.rect.height * ESCALA_INIMIGO))
-        img = self.cache[chave]
+        tamanho = round(enemy.rect.height * ESCALA_INIMIGO)  # desenhado maior que a colisão, igual ao jogador
+        monstros = self.cfg.get("monstros")
+        img = None
+        if monstros:
+            # cada inimigo ganha um monstro fixo, na ordem em que aparece na fase
+            nome, voa = monstros[getattr(enemy, "indice_visual", enemy.left_limit) % len(monstros)]
+            chave = ("mon", nome, tamanho, world)
+            if chave not in self.cache:
+                self.cache[chave] = construir_monstro(nome, world, tamanho)
+            img = self.cache[chave]
+        if img is None:
+            chave = ("ini", enemy.rect.size, world)
+            if chave not in self.cache:
+                self.cache[chave] = construir_inimigo(self.nome, world, tamanho)
+            img = self.cache[chave]
+            voa = INIMIGOS[(self.nome, "light" if world == WORLD_LIGHT else "shadow")][2]
         if enemy.speed < 0:  # olha para o lado que está andando
             img = pygame.transform.flip(img, True, False)
         flutua = 0
-        if INIMIGOS[(self.nome, "light" if world == WORLD_LIGHT else "shadow")][2]:  # fantasma flutua
-            flutua = int(math.sin(pygame.time.get_ticks() / 200) * 2)
+        if voa:  # fantasmas, olhos e chamas ficam flutuando
+            flutua = int(math.sin(pygame.time.get_ticks() / 200 + enemy.left_limit) * 3) - 6
         x = enemy.rect.centerx - img.get_width() // 2
         screen.blit(img, (x, enemy.rect.bottom - img.get_height() + flutua))
 
