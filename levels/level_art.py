@@ -48,6 +48,8 @@ TEMAS = {
         "tochas": [],
         "particulas": True,                     # pólen dourado (Luz) / faíscas roxas (Sombra)
         "brilho_luz": (255, 220, 120), "brilho_sombra": (190, 110, 255),
+        "espinhos": {"light": "espinho_floresta.png", "shadow": "espinho_floresta.png"},  # em assets/images/espinhos/
+        "escurecer_espinho_sombra": (150, 105, 225),  # na Sombra o mesmo espinho fica escuro e roxo (como o cenário)
     },
     "masmorra": {
         "fundo": "masmorra_fundo.png", "fundo_zoom": 1.25, "fundo_corte_x": 180,
@@ -62,6 +64,7 @@ TEMAS = {
         "tochas": [(230, 152), (1005, 402), (1550, 175), (1727, 410)],  # posição na imagem original
         "particulas": False,
         "brilho_luz": (255, 150, 60), "brilho_sombra": (80, 140, 255),
+        "espinhos": {"light": "espinho_masmorra.png", "shadow": "espinho_pedra.png"},
     },
 }
 
@@ -235,7 +238,83 @@ CORES_ESPINHOS = {
 }
 
 
+ALTURA_DESENHO_ESPINHO = 1.7   # o desenho é 70% mais alto que a área que machuca (as pontas sobem um pouco)
+
+
+def construir_espinhos_imagem(arquivo, largura, altura, escurecer=None):
+    """Espinhos a partir da imagem: se a área for larga, repete o desenho lado a lado."""
+    try:
+        img = pygame.image.load("assets/images/espinhos/" + arquivo).convert_alpha()
+    except (pygame.error, FileNotFoundError):
+        print("Imagem não encontrada:", "assets/images/espinhos/" + arquivo)
+        return None
+    alt = round(altura * ALTURA_DESENHO_ESPINHO)
+    larg_peca = alt * img.get_width() / img.get_height()      # largura de um desenho nessa altura
+    n = max(1, round(largura / larg_peca))                    # quantos cabem
+    s = pygame.Surface((largura, alt), pygame.SRCALPHA)
+    x = 0
+    for i in range(n):
+        w = round(largura * (i + 1) / n) - x                  # divide a largura certinho entre as peças
+        s.blit(pygame.transform.smoothscale(img, (w, alt)), (x, 0))
+        x += w
+    if escurecer is not None:   # versão do mundo da Sombra: tira a cor e pinta de roxo escuro
+        s = _tingir(s, escurecer)
+    # contorno escuro em volta, pra o perigo se destacar da grama e do chão
+    silhueta = pygame.mask.from_surface(s, 60).to_surface(setcolor=(12, 8, 10, 255), unsetcolor=(0, 0, 0, 0))
+    final = pygame.Surface((largura + 2, alt + 2), pygame.SRCALPHA)
+    for dx, dy in ((0, 1), (2, 1), (1, 0), (1, 2)):
+        final.blit(silhueta, (dx, dy))
+    final.blit(s, (1, 1))
+    return final
+
+
+def construir_fosso_cristais(nome_tema, largura, world):
+    """Buraco escuro no chão com duas fileiras de cristais pontudos (a de trás menor e mais escura)."""
+    alt_total = 160                                   # do topo dos cristais até o fim da tela (y 560 a 720)
+    s = pygame.Surface((largura, alt_total), pygame.SRCALPHA)
+
+    # fundo do buraco: escuro, ficando mais preto para baixo
+    topo_buraco = 92                                  # = y 652 na tela (logo abaixo do chão)
+    for i in range(topo_buraco, alt_total):
+        k = (i - topo_buraco) / (alt_total - topo_buraco)
+        cor = (int(34 - 22 * k), int(30 - 20 * k), int(44 - 28 * k), 255)
+        pygame.draw.line(s, cor, (0, i), (largura, i))
+    pygame.draw.line(s, (10, 8, 14), (0, topo_buraco), (largura, topo_buraco), 2)   # borda do buraco
+
+    try:
+        cristal = pygame.image.load("assets/images/espinhos/espinho_pedra_grande.png").convert_alpha()
+    except (pygame.error, FileNotFoundError):
+        print("Imagem não encontrada: assets/images/espinhos/espinho_pedra_grande.png")
+        return s
+
+    rnd = random.Random(largura)
+    for fileira, (alt_base, base_y, escurecer) in enumerate(((64, 128, (120, 116, 132)), (84, 156, None))):
+        x = -rnd.randint(10, 30)
+        while x < largura:
+            alt = round(alt_base * rnd.uniform(0.85, 1.15))
+            larg = round(alt * cristal.get_width() / cristal.get_height())
+            peca = pygame.transform.smoothscale(cristal, (larg, alt))
+            if rnd.random() < 0.5:
+                peca = pygame.transform.flip(peca, True, False)
+            if escurecer:                              # fileira de trás: mais escura (dá profundidade)
+                peca.fill(escurecer, special_flags=pygame.BLEND_RGB_MULT)
+            s.blit(peca, (x, base_y - alt))
+            x += round(larg * rnd.uniform(0.55, 0.75))
+
+    cor_sombra = TEMAS[nome_tema].get("escurecer_espinho_sombra")
+    if world != WORLD_LIGHT and cor_sombra:
+        s = _tingir(s, cor_sombra)
+    return s
+
+
 def construir_espinhos(nome_tema, largura, altura, world):
+    arquivo = TEMAS[nome_tema].get("espinhos", {}).get("light" if world == WORLD_LIGHT else "shadow")
+    if arquivo:
+        escurecer = TEMAS[nome_tema].get("escurecer_espinho_sombra") if world != WORLD_LIGHT else None
+        s = construir_espinhos_imagem(arquivo, largura, altura, escurecer)
+        if s is not None:
+            return s
+    # sem imagem: espinhos desenhados por código
     lw = max(2, math.ceil(largura / ESCALA))
     lh = max(2, math.ceil(altura / ESCALA))
     s = pygame.Surface((lw, lh), pygame.SRCALPHA)
@@ -382,18 +461,25 @@ _FRASCO = [
     "....OOOOO...",
 ]
 COLETAVEIS = {
-    # type_name do coletável: (desenho, cores, cor do brilho)
-    "light cristal": (_CRISTAL, {"O": (10, 40, 70), "W": (235, 255, 255), "C": (90, 215, 255),
-                                 "D": (0, 120, 210)}, (60, 170, 255)),
-    "dark cristal": (_CRISTAL, {"O": (50, 10, 50), "W": (255, 210, 250), "C": (225, 80, 205),
-                                "D": (130, 30, 140)}, (220, 60, 200)),
+    # type_name do coletável: (desenho reserva, cores, cor do brilho, imagem em assets/images/)
+    # Se a imagem existir, ela é usada; o desenho por letras só aparece se a imagem não carregar.
+    "light cristal": (_CRISTAL, {"O": (90, 50, 10), "W": (255, 255, 230), "C": (250, 200, 60),
+                                 "D": (200, 130, 30)}, (255, 190, 60), "coletaveis/cristal_luz.png"),
+    "dark cristal": (_CRISTAL, {"O": (20, 6, 30), "W": (190, 140, 255), "C": (90, 40, 150),
+                                "D": (50, 20, 90)}, (150, 70, 240), "coletaveis/cristal_sombra.png"),
     "pó de penumbra": (_FRASCO, {"O": (20, 40, 20), "K": (140, 90, 50), "W": (230, 255, 230),
-                                 "G": (130, 215, 110), "L": (245, 255, 210)}, (120, 220, 100)),
+                                 "G": (130, 215, 110), "L": (245, 255, 210)}, (120, 220, 100), None),
 }
 
 
 def construir_coletavel(tipo, tamanho):
-    linhas, cores, _ = COLETAVEIS[tipo]
+    imagem = COLETAVEIS[tipo][3]
+    if imagem is not None:
+        try:
+            return pygame.image.load("assets/images/" + imagem).convert_alpha()
+        except (pygame.error, FileNotFoundError):
+            print("Imagem não encontrada:", "assets/images/" + imagem)
+    linhas, cores = COLETAVEIS[tipo][0], COLETAVEIS[tipo][1]
     spr = pygame.Surface((12, 12), pygame.SRCALPHA)
     for y, linha in enumerate(linhas):
         for x, c in enumerate(linha):
@@ -524,8 +610,19 @@ class LevelTheme:
         screen.blit(pygame.transform.scale(brilho, (tam, tam)), (cx - tam // 2, cy - tam // 2),
                     special_flags=pygame.BLEND_RGB_ADD)
         screen.blit(img, (cx - img.get_width() // 2, cy - img.get_height() // 2))
-        if int(t * 2 + fase) % 3 == 0:            # brilhinho piscando
-            screen.fill((255, 255, 255), (cx + 4, cy - 8, 2, 2))
+        if COLETAVEIS[tipo][3] is None and int(t * 2 + fase) % 3 == 0:   # brilhinho piscando
+            screen.fill((255, 255, 255), (cx + 4, cy - 8, 2, 2))      # (as imagens já têm brilhos próprios)
+
+    def draw_spike_pit(self, screen, fosso, world):
+        """Fosso escuro cheio de cristais pontudos (feito uma vez só e guardado)."""
+        self._carregar()
+        r = fosso.rect
+        chave = ("fosso", r.topleft, r.size, world)
+        if chave not in self.cache:
+            self.cache[chave] = construir_fosso_cristais(self.nome, r.width, world)
+        img = self.cache[chave]
+        # a imagem começa 80 px acima da área mortal (pontas dos cristais) e vai até o fim da tela
+        screen.blit(img, (r.x, SCREEN_HEIGHT - img.get_height()))
 
     def draw_river(self, screen, rio, world):
         """Rio animado: ondas na superfície, reflexos correndo e espuma nas margens."""
@@ -592,7 +689,9 @@ class LevelTheme:
         chave = ("esp", hazard.rect.size, world)
         if chave not in self.cache:
             self.cache[chave] = construir_espinhos(self.nome, hazard.rect.width, hazard.rect.height, world)
-        screen.blit(self.cache[chave], hazard.rect.topleft)
+        img = self.cache[chave]
+        x = hazard.rect.centerx - img.get_width() // 2
+        screen.blit(img, (x, hazard.rect.bottom - img.get_height() + 1))  # apoiado no chão
 
     def draw_enemy(self, screen, enemy, world):
         chave = ("ini", enemy.rect.size, world)

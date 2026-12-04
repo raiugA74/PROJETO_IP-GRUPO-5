@@ -87,7 +87,7 @@ def tela_menu(game):  # Renderiza e controla a tela inicial do menu
             pos = event.pos  # Posição do mouse ao soltar
             if game.botao_pressionado is not None and game.botao_pressionado.collidepoint(pos):  # Confirma que soltou no mesmo botão
                 if game.botao_pressionado == game.rect_novo_jogo:  # Botão "Novo Jogo"
-                    game.reiniciar_partida()  # Reinicia partida do zero
+                    game.reiniciar_partida(fase=1)  # Começa sempre do zero na Fase 1
                 elif game.botao_pressionado == game.rect_continuar:  # Botão "Continuar"
                     carregar_jogo(game)  # Carrega jogo salvo
                 elif game.botao_pressionado == game.rect_opcoes:  # Botão "Opções"
@@ -162,8 +162,8 @@ def tela_opcoes(game):  # Renderiza e controla a tela de opções
                 elif rect_menu is not None and game.botao_pressionado == rect_menu:  # Salva e volta ao menu
                     salvar_jogo(game)  # Salva progresso atual
                     game.estado = "menu"  # Vai para o menu principal
-                elif rect_reiniciar is not None and game.botao_pressionado == rect_reiniciar:  # Reinicia partida
-                    game.reiniciar_partida()  # Reseta jogo e começa de novo
+                elif rect_reiniciar is not None and game.botao_pressionado == rect_reiniciar:  # Reinicia a fase atual
+                    game.reiniciar_partida()  # Reseta a fase atual e começa de novo
 
             game.botao_pressionado = None  # Limpa botão pressionado
 
@@ -398,8 +398,8 @@ def tela_game_over(game):  # Renderiza e controla a tela de Game Over
         if event.type == pygame.QUIT:  # Fechar janela
             game.running = False  # Encerra jogo
         elif event.type == pygame.KEYDOWN:  # Tecla pressionada
-            if event.key == pygame.K_RETURN:  # ENTER reinicia a partida
-                game.reiniciar_partida()  # Recomeça o jogo
+            if event.key == pygame.K_RETURN:  # ENTER reinicia a fase atual (mantém o progresso de fases)
+                game.reiniciar_partida()  # Recomeça na fase onde morreu
             elif event.key == pygame.K_ESCAPE:  # ESC volta ao menu
                 game.estado = "menu"  # Muda estado para menu
 

@@ -44,3 +44,17 @@ class River(Hazard):
 
     def draw(self, screen, current_world):
         tema.draw_river(screen, self, current_world)  # água animada com margens
+
+
+class SpikePit(Hazard):
+    """Fosso de cristais pontudos: existe nos dois mundos e mata quem cair (caiu = morreu)."""
+
+    def __init__(self, x, y, width, height):
+        self.rect = pygame.Rect(x, y, width, height)  # área que mata ao encostar
+        self.world = None                             # None = nos dois mundos
+
+    def is_active(self, current_world):
+        return True   # o fosso vale na Luz e na Sombra
+
+    def draw(self, screen, current_world):
+        tema.draw_spike_pit(screen, self, current_world)  # buraco escuro cheio de cristais
