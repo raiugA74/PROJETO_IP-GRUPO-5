@@ -7,14 +7,14 @@ from levels.level_art import tema  # desenho no estilo do tema da fase
 class Enemy:
     """Inimigo que patrulha de um lado ao outro, existe em um mundo só."""
 
-    def __init__(self, x, y, left_limit, right_limit, world):
+    def __init__(self, x, y, left_limit, right_limit, world, speed=ENEMY_SPEED):
         # obriga a escolher Luz ou Sombra, pra nunca existir nos dois
         if world not in (WORLD_LIGHT, WORLD_SHADOW):
             raise ValueError("Enemy precisa de um mundo: WORLD_LIGHT ou WORLD_SHADOW")
         self.rect = pygame.Rect(x, y, ENEMY_SIZE, ENEMY_SIZE)  # posição e tamanho do inimigo
         self.left_limit = left_limit     # até onde ele vai pra esquerda
         self.right_limit = right_limit   # até onde ele vai pra direita
-        self.speed = ENEMY_SPEED         # velocidade (o sinal define a direção)
+        self.speed = speed         # velocidade de cada inimigo
         self.world = world               # em qual mundo ele existe
 
     def is_active(self, current_world):
