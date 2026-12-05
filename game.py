@@ -8,6 +8,7 @@ from constants import (
 )
 from classes.player import Player                    # a classe do jogador
 from classes.scoreboard import Scoreboard            # a classe do placar
+from classes.hud import HUD                          # placar, vidas, tempo e nome da fase
 from classes.collectible import collect_touching     # coleta de itens
 from classes.camera import Camera                    # camera que se move
 from levels.level import Level                       # a classe da fase
@@ -67,6 +68,7 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
 
         self.font = pygame.font.SysFont("arial", 22)  # fonte do placar
         self.scoreboard = Scoreboard()                # placar com a contagem por tipo
+        self.hud = HUD(self.font)                     # desenha o HUD na tela
 
         self.estado = "menu"  # menu do jogo
         self.menu_image = pygame.image.load("assets/images/menu.png")          # carrega a imagem do menu
@@ -185,7 +187,7 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
             self.current_world,  # Mundo atual
         )
 
-        collect_touching(self.player.rect, self.level.collectibles, self.scoreboard)  # coleta itens que o jogador toca
+        collect_touching(self.player.rect, self.level.collectibles, self.scoreboard, self.current_world)  # coleta itens que o jogador toca
 
         if self.level.portal is not None:  # Verifica se a fase atual possui portal de saída
             if self.level.portal.can_enter(self.player.rect, len(self.level.collectibles)):  # Se pegou tudo e encostou no portal
@@ -222,7 +224,7 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
             self.level.portal.draw(self.mundo_surface, ativo=portal_ativo)  # Desenha o portal (apagado se faltam itens, aceso se já liberou)
 
         for item in self.level.collectibles:  # desenha os coletáveis no mundo inteiro
-            item.draw(self.mundo_surface)  # Desenha o item na superfície do mundo
+            item.draw(self.mundo_surface, self.current_world)  # Desenha o item na superfície do mundo
 
         for enemy in self.level.enemies:                        # passa por cada inimigo e espinho
             enemy.draw(self.mundo_surface, self.current_world)  # desenha no mundo inteiro
@@ -234,18 +236,8 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
         area = pygame.Rect(int(self.camera.x), int(self.camera.y), SCREEN_WIDTH, SCREEN_HEIGHT)  # Define retângulo visível da câmera
         self.screen.blit(self.mundo_surface, (0, 0), area)  # cola esse recorte na tela, começando no canto (0, 0)
 
-        self.scoreboard.draw(self.screen, self.font)  # placar direto na tela, por isso fica parado (não anda com a câmera)
-
-        # vidas no canto direito como contador numérico (talvez três corações representem melhor)
-        texto_vidas = self.font.render(f"Vidas: {self.player.vidas}", True, (255, 255, 255))  # Renderiza texto de vidas
-        self.screen.blit(texto_vidas, (SCREEN_WIDTH - 140, 10))  # Desenha contador de vidas no canto superior direito
-
-        # Formata o tempo em MM:SS
-        segundos_totais = int(self.tempo_jogo)  # Converte tempo decorrido para segundos inteiros
-        minutos = segundos_totais // 60  # Calcula minutos completos
-        segundos = segundos_totais % 60  # Calcula segundos restantes
-        texto_tempo = self.font.render(f"Tempo: {minutos:02d}:{segundos:02d}", True, (255, 255, 255))  # Renderiza cronômetro formatado
-        self.screen.blit(texto_tempo, (SCREEN_WIDTH - 140, 38))  # Desenha cronômetro abaixo das vidas
+        self.hud.draw(self.screen, self.current_world, self.scoreboard,
+                      self.level.totais, self.player.vidas, self.tempo_jogo, self.level.name)  # HUD por cima da fase
         pygame.display.flip()  # Atualiza o display com tudo que foi desenhado no quadro
 
         self.clock.tick(FPS)  # limita a 60 quadros por segundo

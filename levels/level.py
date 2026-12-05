@@ -8,6 +8,14 @@ TEMA_DA_FASE = {
 }
 
 
+def contar_por_tipo(itens):
+    # conta quantos itens existem de cada tipo, ex.: {"light cristal": 5, ...}
+    totais = {}
+    for item in itens:
+        totais[item.type_name] = totais.get(item.type_name, 0) + 1
+    return totais
+
+
 class Level:
     def __init__(self, level_number=1):
         self.level_number = level_number
@@ -27,6 +35,7 @@ class Level:
         self.collectibles = data["collectibles"]
         self.enemies = data["enemies"]
         self.portal = data.get("portal")
+        self.totais = contar_por_tipo(self.collectibles)  # quantos existem de cada tipo nesta fase (para a fração do HUD)
 
     def is_completed(self):
         # A fase termina quando todos os coletáveis forem recolhidos

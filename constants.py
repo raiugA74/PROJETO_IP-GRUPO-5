@@ -54,3 +54,13 @@ LIGHT_CRYSTAL_COLOR = (0, 190, 255)
 DARK_CRYSTAL_COLOR = (210, 50, 190)
 PENUMBRA_DUST_COLOR = (140, 220, 120)
 COLLECTIBLE_OUTLINE_COLOR = (0, 0, 0)   # contorno para aparecer nos dois mundos
+# HUD (placar, vidas e tempo)
+# Nomes exibidos dos ingredientes. As chaves são os type_name das classes (não mudar).
+# Trocar só os textos da direita quando os nomes da história forem definidos.
+NOMES_INGREDIENTES = {
+    "light cristal": "Cristal de Luz",      # TEMPORÁRIO: nome da história
+    "dark cristal": "Cristal de Sombra",    # TEMPORÁRIO: nome da história
+    "pó de penumbra": "Pó de Penumbra",     # TEMPORÁRIO: nome da história
+}
+TEXTO_LUZ = (255, 255, 255)     
+TEXTO_SOMBRA = (255, 255, 255)

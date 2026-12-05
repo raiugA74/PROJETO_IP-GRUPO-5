@@ -79,10 +79,8 @@ def get_level_1():
         DarkCrystal(2833, 166),      # copa final (y = 200 - 34)
 
         # Pó de penumbra: só sobre plataformas neutras (existem nos dois mundos)
-        PenumbraDust(43, 411),       # barranco alto esquerdo
-        PenumbraDust(250, 526),      # rocha baixa esquerda
         PenumbraDust(1388, 451),     # tronco cortado (y = 485 - 34)
-        PenumbraDust(2338, 506),     # base da grande árvore
+        PenumbraDust(560, 636),      # chão inicial, entre os espinhos, na patrulha do guarda (neutro)
     ]
 
     enemies = [
@@ -108,7 +106,7 @@ def get_level_1():
         Enemy(2520, ground_y - ENEMY_SIZE, 2420, 2960, world=WORLD_SHADOW),
 
         # Guarda da Copa Final (patrulha entre 2810 e 2895, sem cobrir o portal em 2905)
-        Enemy(2830, 200 - ENEMY_SIZE, 2810, 2895, world=WORLD_SHADOW),
+        Enemy(2830, 200 - ENEMY_SIZE, 2810, 2895, world=WORLD_SHADOW, speed=1),  # mais lento para dar tempo de pegar o cristal
     ]
 
     # Portal no canto direito da Copa Final (topo da plataforma em y = 200 -> 200 - 64 = 136)
@@ -191,7 +189,7 @@ def get_level_2():
 
         # --- ATO 1: POÇO E GALERIA FECHADA ---
         DarkCrystal(78, 421),          # 2º degrau da chaminé (Sombra)
-        LightCrystal(533, 626),        # chão da galeria fechada (Luz - abaixo da plataforma central)
+        LightCrystal(210, 521),        # 1º degrau da chaminé (Luz)
         DarkCrystal(533, 416),         # em cima do teto da galeria (Sombra)
 
         # --- ATO 2: RIO SUBTERRÂNEO EM DOIS ANDARES ---
@@ -204,8 +202,7 @@ def get_level_2():
 
         # --- ATO 3: PONTE DO ANÃO E SUBIDA FINAL ---
         LightCrystal(2085, 356),       # degrau de entrada (Luz)
-        PenumbraDust(2368, 336),       # centro da ponte grande neutra
-        DarkCrystal(2370, 145),        # cristal alto acima da plataforma suspensa (Sombra)
+        DarkCrystal(2370, 231),        # cristal sobre a plataforma suspensa (Sombra)
         LightCrystal(2655, 251),       # degrau de conexão (Luz)
         DarkCrystal(2830, 161),        # santuário do portal (Sombra - y = 195 - 34)
     ]
@@ -332,12 +329,10 @@ def get_level_3():
 
         # --- ATO I: GALERIA DOS ECOS ---
         LightCrystal(210, 531),        # cristal na entrada (Luz)
-        PenumbraDust(553, 511),        # pó de penumbra no pilar baixo da Galeria (neutro)
         LightCrystal(698, 306),        # recompensa da Rota Alta (Luz)
         DarkCrystal(695, 461),         # recompensa da Rota Baixa (Sombra)
 
         # --- ATO II: POÇO DE CRISTAL ---
-        PenumbraDust(973, 511),        # pó de penumbra no pilar antes do Poço (neutro)
         DarkCrystal(1350, 241),        # cristal no platô alto do Desvio Superior (Sombra)
         LightCrystal(1520, 281),       # cristal na travessia superior (Luz)
         DarkCrystal(1185, 451),        # cristal na calha baixa 1 (Sombra)
