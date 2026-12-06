@@ -93,6 +93,7 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
             "pular": ("key", pygame.K_w),  # Pular = W
             "tema": ("key", pygame.K_SPACE),  # Alternar mundo Luz/Sombra = Espaço
         }
+        menu.carregar_controles(self)  # usa as teclas que o jogador já salvou
 
         self.tempo_jogo = 0.0  # Cronômetro acumulado da partida em segundos
 
@@ -179,10 +180,13 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
                     self.current_world = novo  # Troca para o novo mundo
 
         # 2. Atualizar: movimento do jogador
-        self.player.update(  # Atualiza posição, pulo e gravidade do jogador
-            pygame.key.get_pressed(),  # Estado atual das teclas
-            self.level.platforms,  # Plataformas da fase
-            self.current_world,  # Mundo atual
+        keys = pygame.key.get_pressed()
+        mouse = pygame.mouse.get_pressed()
+        self.player.update(                                   # usa as binds(teclas) selecionadas pelo usuario previamente no menu do jogo
+            keys, self.level.platforms, self.current_world,
+            bind_pressionado(self.binds["tras"], keys, mouse),
+            bind_pressionado(self.binds["frente"], keys, mouse),
+            bind_pressionado(self.binds["pular"], keys, mouse),
         )
 
         collect_touching(self.player.rect, self.level.collectibles, self.scoreboard)  # coleta itens que o jogador toca

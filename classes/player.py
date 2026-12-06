@@ -19,7 +19,7 @@ class Player:
         self.hit_timer = 0                                # frames de invulnerabilidade restantes
         self.respawn_point = (self.rect.x, self.rect.y)   # onde o jogador renasce
 
-    def update(self, keys, platforms, current_world):
+    def update(self, keys, platforms, current_world, esquerda=False, direita=False, pular=False):
         # Atualiza o jogador em um quadro, sempre nesta ordem.   
 
         # keys: teclas pressionadas 
@@ -30,16 +30,16 @@ class Player:
         # As do outro mundo aparecem como contorno e podem ser atravessadas.
         solid_platforms = [p for p in platforms if p.is_solid(current_world)]
 
-        self.move_horizontally(keys, solid_platforms)
-        self.apply_jump_and_gravity(keys)
+        self.move_horizontally(keys, solid_platforms, esquerda, direita)
+        self.apply_jump_and_gravity(keys, pular)
         self.land_on_platforms(solid_platforms)
         self.keep_inside_screen()
 
-    def move_horizontally(self, keys, solid_platforms): # função da movimentaçã lateral em função de x
+    def move_horizontally(self, keys, solid_platforms, esquerda, direita): # função da movimentaçã lateral em função de x
             dx = 0
-            if keys[pygame.K_LEFT] or keys[pygame.K_a]:
+            if keys[pygame.K_LEFT] or esquerda:
                 dx = -PLAYER_SPEED   # esquerda: diminui x
-            if keys[pygame.K_RIGHT] or keys[pygame.K_d]:
+            if keys[pygame.K_RIGHT] or direita:
                 dx = PLAYER_SPEED    # direita: aumenta x
 
             self.rect.x += dx
@@ -52,8 +52,8 @@ class Player:
                     elif dx < 0:  # indo para a esquerda: bateu no lado direito da plataforma
                         self.rect.left = platform.rect.right
 
-    def apply_jump_and_gravity(self, keys):       # função controla a gravidadee e o deslocamento vertical
-        pressing_jump = keys[pygame.K_UP] or keys[pygame.K_w]
+    def apply_jump_and_gravity(self, keys, pular):       # função controla a gravidadee e o deslocamento vertical
+        pressing_jump = keys[pygame.K_UP] or pular
 
         # Pulo: só começa se estava no chão (evita pulo infinito no ar)
         if pressing_jump and (self.on_ground or self.coyote_timer > 0):
