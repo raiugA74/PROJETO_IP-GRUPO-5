@@ -6,7 +6,7 @@ class Scoreboard:
     """Conta os itens coletados e mostra as vidas em corações (um sprite por mundo)."""
 
     def __init__(self, vidas_max=3):
-        self.counts = {"light cristal": 0, "dark cristal": 0, "pó de penumbra": 0,
+        self.counts = {"cristal de luz": 0, "cristal da sombra": 0, "pó de penumbra": 0,
                "vida extra": 0, "escudo": 0}  # dicionario dos coletaveis
         self.vidas_max = vidas_max  # quantos corações aparecem no total
         self.coracoes = {  # para cada mundo: (coração cheio, coração vazio)
@@ -37,7 +37,7 @@ class Scoreboard:
             img = cheio if i < vidas else vazio   # vida que ainda tem = cheio, perdida = escuro
             tela.blit(img, (x + i * (largura + espaco), y))
 
-    CRISTAIS = ("light cristal", "dark cristal")   # os que precisam ser coletados obrigatoriamente (contador x/total)
+    CRISTAIS = ("cristal de luz", "cristal de sombra")   # os que precisam ser coletados obrigatoriamente (contador x/total)
 
     def draw(self, screen, font, vidas, mundo, collectibles=()):   # mostra corações + coletáveis
         self.desenhar_vidas(screen, vidas, mundo)   # corações no canto superior direito

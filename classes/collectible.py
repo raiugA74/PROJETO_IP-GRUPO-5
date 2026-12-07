@@ -34,14 +34,14 @@ class Collectible:
 
 
 class LightCrystal(Collectible):
-    type_name = "light cristal"
+    type_name = "cristal de luz"
     color = LIGHT_CRYSTAL_COLOR
     world = WORLD_LIGHT
     required = True
 
 
 class DarkCrystal(Collectible):
-    type_name = "dark cristal"
+    type_name = "cristal da sombra"
     color = DARK_CRYSTAL_COLOR
     world = WORLD_SHADOW
     required = True

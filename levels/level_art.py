@@ -568,9 +568,9 @@ _FRASCO = [
 COLETAVEIS = {
     # type_name do coletável: (desenho reserva, cores, cor do brilho, imagem em assets/images/)
     # Se a imagem existir, ela é usada; o desenho por letras só aparece se a imagem não carregar.
-    "light cristal": (_CRISTAL, {"O": (90, 50, 10), "W": (255, 255, 230), "C": (250, 200, 60),
+    "cristal de luz": (_CRISTAL, {"O": (90, 50, 10), "W": (255, 255, 230), "C": (250, 200, 60),
                                  "D": (200, 130, 30)}, (255, 190, 60), "coletaveis/cristal_luz.png"),
-    "dark cristal": (_CRISTAL, {"O": (20, 6, 30), "W": (190, 140, 255), "C": (90, 40, 150),
+    "cristal da sombra": (_CRISTAL, {"O": (20, 6, 30), "W": (190, 140, 255), "C": (90, 40, 150),
                                 "D": (50, 20, 90)}, (150, 70, 240), "coletaveis/cristal_sombra.png"),
     "pó de penumbra": (_FRASCO, {"O": (20, 40, 20), "K": (140, 90, 50), "W": (230, 255, 230),
                                  "G": (130, 215, 110), "L": (245, 255, 210)}, (120, 220, 100), None),
