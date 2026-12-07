@@ -23,8 +23,10 @@ class Hazard:
         pass
 
     def hits(self, player, current_world):
-        # machuca só se estiver ativo no mundo atual E encostar no jogador
-        return self.is_active(current_world) and self.rect.colliderect(player.rect)
+        # machuca só se estiver ativo no mundo atual E encostar de verdade no jogador
+        caixa_espinho = self.rect.inflate(-8, -4)   # encolhe a área do espinho (4 px de cada lado, 2 em cima e embaixo)
+        caixa_jogador = player.rect.inflate(-8, -8) # encolhe a área do jogador (4 px de folga em cada lado)
+        return self.is_active(current_world) and caixa_espinho.colliderect(caixa_jogador)  # só conta se as duas caixas menores se tocarem
 
     def draw(self, screen, current_world):
         if self.is_active(current_world):

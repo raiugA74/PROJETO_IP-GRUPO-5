@@ -4,7 +4,7 @@ from constants import (
     SCREEN_WIDTH, SCREEN_HEIGHT, FPS, WINDOW_TITLE,
     WORLD_LIGHT, WORLD_SHADOW, BG_LIGHT, BG_SHADOW,
     PLAYER_LIGHT, PLAYER_SHADOW,
-    LEVEL_WIDTH, LEVEL_HEIGHT
+    LEVEL_WIDTH, LEVEL_HEIGHT, ULTIMA_FASE
 )
 from classes.player import Player                    # a classe do jogador
 from classes.scoreboard import Scoreboard            # a classe do placar
@@ -14,6 +14,7 @@ from levels.level import Level                       # a classe da fase
 from classes.sprite_sheet import PlayerAnimator      # animação do jogador
 from audio import AudioManager                       # sons do jogo
 import menu  # Módulo das telas de menu, opções, som, controle e game over
+import telas # tela final de vitória
 from save_manager import salvar_jogo  # Função para salvar o progresso do jogo
 import story  # Módulo da tela de história e narrativa do jogo
 from idiomas import tr  # Função de tradução (pt / en)
@@ -125,6 +126,9 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
 
     def avancar_fase(self):  # Carrega a próxima fase quando o jogador entra no portal
         proximo_numero = self.level.level_number + 1  # Calcula o número da próxima fase
+        if proximo_numero > ULTIMA_FASE:
+            self.estado = "vitoria"
+            return
         self.level = Level(proximo_numero)            # Carrega a nova fase
         self.scoreboard.reset()                       # Zera o placar de coletáveis para a nova fase
         self.player.respawn_point = self.level.player_spawn  # Atualiza o spawn para o início da nova fase
@@ -136,8 +140,8 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
         self.player.reiniciar_vidas()                        # Restaura as 3 vidas e zera os danos
         self.reiniciar_coletaveis()                          # Recoloca os coletáveis da fase e zera o placar
         self.player.respawn_point = self.level.player_spawn  # Define o spawn no início da fase alvo
-
-        self.tempo_jogo = 0.0  # Zera o cronômetro da fase
+        if fase is not None : # Novo Jogo / jogar de novo: partida do zero
+            self.tempo_jogo = 0.0  # cronometro agora acumula mesmo com game over e só reseta quando o player desiste
         self.respawnar()       # Coloca o jogador no início e centraliza a câmera
         self.estado = "jogo"   # Entra no estado de jogo ativo
 
@@ -170,6 +174,9 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
 
             elif self.estado == "jogo":  # Gameplay principal
                 self.tela_jogo()  # Executa um quadro da fase
+
+            elif self.estado == "vitoria":
+                telas.tela_vitoria(self) # acabou o jogo.tela de vitória
 
     def tela_jogo(self):  # Atualiza eventos, lógica e desenho da fase
         # 1. Eventos: o que o jogador fez?
