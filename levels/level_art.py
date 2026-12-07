@@ -698,7 +698,8 @@ class LevelTheme:
         img, dy = self.cache[chave]
         screen.blit(img, (r.x, r.y + dy))
 
-    def draw_collectible(self, screen, item):
+    def draw_collectible(self, screen, item, world=None, so_contorno=False):
+        # world: mundo atual, desenha só o contorno (item do outro mundo na penumbra)
         tipo = item.type_name
         if tipo not in COLETAVEIS:   # tipo novo sem sprite: quadrado simples
             pygame.draw.rect(screen, item.color, item.rect)
@@ -798,6 +799,14 @@ class LevelTheme:
         img = self.cache[chave]
         x = hazard.rect.centerx - img.get_width() // 2
         screen.blit(img, (x, hazard.rect.bottom - img.get_height() + 1))  # apoiado no chão
+
+    def draw_enemy_outline(self, screen, enemy, world):
+        # TODO(Pessoa B): contorno de um inimigo do outro mundo (world = mundo atual do jogador)
+        pass
+
+    def draw_hazard_outline(self, screen, hazard, world):
+        # TODO(Pessoa B): contorno de um espinho do outro mundo (world = mundo atual do jogador)
+        pass
 
     def numerar_inimigos(self, inimigos):
         # numera só os inimigos de verdade (a lista também pode ter espinhos)
