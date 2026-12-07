@@ -54,3 +54,5 @@ LIGHT_CRYSTAL_COLOR = (0, 190, 255)
 DARK_CRYSTAL_COLOR = (210, 50, 190)
 PENUMBRA_DUST_COLOR = (140, 220, 120)
 COLLECTIBLE_OUTLINE_COLOR = (0, 0, 0)   # contorno para aparecer nos dois mundos
+
+ULTIMA_FASE = 3   # última fase do jogo: passar do portal dela leva à vitória

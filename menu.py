@@ -388,9 +388,9 @@ def tela_controle(game):  # Renderiza e controla a tela de configuração de tec
 # para tela de game over com opções de continuar ou voltar ao menu
 def tela_game_over(game):  # Renderiza e controla a tela de Game Over
     game.screen.fill((0, 0, 0))  # Fundo preto
-    font_titulo = pygame.font.SysFont("arial", 30)  # Fonte do título
-    t1 = font_titulo.render("Game Over", True, (255, 255, 255))  # Texto principal "Game Over"
-    t2 = game.font.render("ENTER: tentar de novo   |   ESC: menu", True, (200, 200, 200))  # Instruções de teclas
+    font_titulo = pygame.font.SysFont("palatinolinotype", 30)  # Fonte do título
+    t1 = font_titulo.render("Fim de Jogo", True, (255, 255, 255))  # Texto principal "Game Over"
+    t2 = game.font.render("ENTER: Tentar de novo   |   ESC: Menu", True, (200, 200, 200))  # Instruções de teclas
     game.screen.blit(t1, (SCREEN_WIDTH // 2 - t1.get_width() // 2, 250))  # Centraliza "Game Over"
     game.screen.blit(t2, (SCREEN_WIDTH // 2 - t2.get_width() // 2, 310))  # Centraliza instruções
 
