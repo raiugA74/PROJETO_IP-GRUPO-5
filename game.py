@@ -224,7 +224,7 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
         collect_touching(self.player.rect, self.level.collectibles, self.scoreboard, self.current_world)  # coleta itens que o jogador toca
 
         if self.level.portal is not None:  # Verifica se a fase atual possui portal de saída
-            if self.level.portal.can_enter(self.player.rect, len(self.level.collectibles)):  # Se pegou tudo e encostou no portal
+            if self.level.portal.can_enter(self.player.rect, sum(1 for c in self.level.collectibles if c.required)):  # Se pegou tudo e encostou no portal
                 self.avancar_fase()  # Avança para a próxima fase
                 return  # Encerra o quadro atual para já desenhar a nova fase
 
@@ -255,7 +255,7 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
         self.level.draw(self.mundo_surface, self.current_world, self.camera.x)  # fundo (segue a câmera) e plataformas
 
         if self.level.portal is not None:  # Verifica se a fase atual possui um portal de saída
-            portal_ativo = len(self.level.collectibles) == 0  # Fica True quando todos os coletáveis da fase já foram pegos
+            portal_ativo = sum(1 for c in self.level.collectibles if c.required) == 0  # Fica True quando todos os coletáveis da fase já foram pegos
             self.level.portal.draw(self.mundo_surface, ativo=portal_ativo)  # Desenha o portal (apagado se faltam itens, aceso se já liberou)
 
         for item in self.level.collectibles:  # desenha os coletáveis no mundo inteiro
@@ -274,7 +274,7 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
         area = pygame.Rect(int(self.camera.x), int(self.camera.y), SCREEN_WIDTH, SCREEN_HEIGHT)  # Define retângulo visível da câmera
         self.screen.blit(self.mundo_surface, (0, 0), area)  # cola esse recorte na tela, começando no canto (0, 0)
 
-        self.scoreboard.draw(self.screen, self.font, self.player.vidas, self.current_world)  # mostra o placar junto as vidas em formato de coração
+        self.scoreboard.draw(self.screen, self.font, self.player.vidas, self.current_world, self.level.collectibles)  # mostra o placar junto as vidas em formato de coração
 
         # Formata o tempo em MM:SS
         segundos_totais = int(self.tempo_jogo)  # Converte tempo decorrido para segundos inteiros

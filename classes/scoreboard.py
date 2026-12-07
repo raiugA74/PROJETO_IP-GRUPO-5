@@ -37,10 +37,20 @@ class Scoreboard:
             img = cheio if i < vidas else vazio   # vida que ainda tem = cheio, perdida = escuro
             tela.blit(img, (x + i * (largura + espaco), y))
 
-    def draw(self, screen, font, vidas, mundo):   # mostra corações + coletáveis
+    CRISTAIS = ("light cristal", "dark cristal")   # os que precisam ser coletados obrigatoriamente (contador x/total)
+
+    def draw(self, screen, font, vidas, mundo, collectibles=()):   # mostra corações + coletáveis
         self.desenhar_vidas(screen, vidas, mundo)   # corações no canto superior direito
-        y = 10   # coletáveis voltam ao topo esquerdo, já que os corações saíram de lá
+        y = 10
         for name, amount in self.counts.items():
-            text = font.render(f"{name}: {amount}", True, (255, 255, 255))
+            if name in self.CRISTAIS:
+                restantes = sum(1 for c in collectibles if c.type_name == name)
+                total = amount + restantes           # já coletados + os que faltam
+                if total == 0:
+                    continue                         # a fase não tem esse cristal: não mostra
+                texto = f"{name}: {amount}/{total}"
+            else:
+                texto = f"{name}: {amount}"
+            text = font.render(texto, True, (255, 255, 255))
             screen.blit(text, (10, y))
             y += 26
