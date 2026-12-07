@@ -1,18 +1,44 @@
+import pygame
+from constants import WORLD_LIGHT, WORLD_SHADOW
+
+
 class Scoreboard:
-    """Conta quantos itens de cada tipo foram coletados."""
+    """Conta os itens coletados e mostra as vidas em corações (um sprite por mundo)."""
 
-    def __init__(self):
-        self.counts = {"light cristal": 0, "dark cristal": 0, "pó de penumbra": 0}  # dicionarios dos coletaveis
+    def __init__(self, vidas_max=3):
+        self.counts = {"light cristal": 0, "dark cristal": 0, "pó de penumbra": 0}  # dicionario dos coletaveis
+        self.vidas_max = vidas_max  # quantos corações aparecem no total
+        self.coracoes = {  # para cada mundo: (coração cheio, coração vazio)
+            WORLD_LIGHT: self._carregar_coracao("assets/images/hud/coracao_luz.png"),
+            WORLD_SHADOW: self._carregar_coracao("assets/images/hud/coracao_sombra.png"),
+        }
 
-    def add(self, type_name):   # conta a quantidade de coletaveis somando 1 ao que foi coletado
+    def _carregar_coracao(self, caminho):   # carrega o sprite e cria a versão escura (vida perdida)
+        img = pygame.image.load(caminho).convert_alpha()
+        cheio = pygame.transform.scale(img, (32, 32))   # 16x16 -> 32x32 (exatamente o dobro)
+        vazio = cheio.copy()
+        vazio.fill((60, 60, 60, 255), special_flags=pygame.BLEND_RGB_MULT)   # escurece a cópia
+        return cheio, vazio
+
+    def add(self, type_name):   # soma 1 ao tipo de coletavel pego
         self.counts[type_name] += 1
 
     def reset(self):   # zera a contagem de todos os tipos
         for name in self.counts:
             self.counts[name] = 0
 
-    def draw(self, screen, font):    # mostra os coletaveis na tela   # Escreve uma linha por tipo, de cima para baixo, no canto da tela.
-        y = 10
+    def desenhar_vidas(self, tela, vidas, mundo, y=10, espaco=8, margem=10):   # fileira de corações no canto direito
+        cheio, vazio = self.coracoes[mundo]   # escolhe o sprite conforme o mundo
+        largura = cheio.get_width()
+        total = self.vidas_max * largura + (self.vidas_max - 1) * espaco   # largura da fileira inteira
+        x = tela.get_width() - total - margem   # encosta a fileira na borda direita
+        for i in range(self.vidas_max):
+            img = cheio if i < vidas else vazio   # vida que ainda tem = cheio, perdida = escuro
+            tela.blit(img, (x + i * (largura + espaco), y))
+
+    def draw(self, screen, font, vidas, mundo):   # mostra corações + coletáveis
+        self.desenhar_vidas(screen, vidas, mundo)   # corações no canto superior direito
+        y = 10   # coletáveis voltam ao topo esquerdo, já que os corações saíram de lá
         for name, amount in self.counts.items():
             text = font.render(f"{name}: {amount}", True, (255, 255, 255))
             screen.blit(text, (10, y))

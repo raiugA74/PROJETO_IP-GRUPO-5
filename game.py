@@ -94,6 +94,7 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
             "pular": ("key", pygame.K_w),  # Pular = W
             "tema": ("key", pygame.K_SPACE),  # Alternar mundo Luz/Sombra = Espaço
         }
+        menu.carregar_controles(self)  # usa as teclas que o jogador já salvou
 
         self.tempo_jogo = 0.0  # Cronômetro acumulado da partida em segundos
 
@@ -189,10 +190,13 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
                     self.current_world = novo  # Troca para o novo mundo
 
         # 2. Atualizar: movimento do jogador
-        self.player.update(  # Atualiza posição, pulo e gravidade do jogador
-            pygame.key.get_pressed(),  # Estado atual das teclas
-            self.level.platforms,  # Plataformas da fase
-            self.current_world,  # Mundo atual
+        keys = pygame.key.get_pressed()
+        mouse = pygame.mouse.get_pressed()
+        self.player.update(                                   # usa as binds(teclas) selecionadas pelo usuario previamente no menu do jogo
+            keys, self.level.platforms, self.current_world,
+            bind_pressionado(self.binds["tras"], keys, mouse),
+            bind_pressionado(self.binds["frente"], keys, mouse),
+            bind_pressionado(self.binds["pular"], keys, mouse),
         )
 
         collect_touching(self.player.rect, self.level.collectibles, self.scoreboard)  # coleta itens que o jogador toca
@@ -244,7 +248,7 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
         area = pygame.Rect(int(self.camera.x), int(self.camera.y), SCREEN_WIDTH, SCREEN_HEIGHT)  # Define retângulo visível da câmera
         self.screen.blit(self.mundo_surface, (0, 0), area)  # cola esse recorte na tela, começando no canto (0, 0)
 
-        self.scoreboard.draw(self.screen, self.font)  # placar direto na tela, por isso fica parado (não anda com a câmera)
+        self.scoreboard.draw(self.screen, self.font, self.player.vidas, self.current_world)  # placar direto na tela, por isso fica parado (não anda com a câmera)
 
         # vidas no canto direito como contador numérico
         texto_vidas = self.font.render(f"{tr(self, 'vidas')}: {self.player.vidas}", True, (255, 255, 255)) # Renderiza o texto de vidas com a fonte definida, mostrando o número de vidas restantes do jogador
