@@ -6,7 +6,8 @@ class Scoreboard:
     """Conta os itens coletados e mostra as vidas em corações (um sprite por mundo)."""
 
     def __init__(self, vidas_max=3):
-        self.counts = {"light cristal": 0, "dark cristal": 0, "pó de penumbra": 0}  # dicionario dos coletaveis
+        self.counts = {"light cristal": 0, "dark cristal": 0, "pó de penumbra": 0,
+               "vida extra": 0, "escudo": 0}  # dicionario dos coletaveis
         self.vidas_max = vidas_max  # quantos corações aparecem no total
         self.coracoes = {  # para cada mundo: (coração cheio, coração vazio)
             WORLD_LIGHT: self._carregar_coracao("assets/images/hud/coracao_luz.png"),
