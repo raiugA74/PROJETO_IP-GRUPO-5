@@ -27,8 +27,8 @@ class Enemy:
             self.speed = -self.speed  # chegou no limite: vira pro outro lado
 
     def hits(self, player, current_world):
-        # usa uma caixa menor que o desenho: só machuca se encostar de verdade
-        caixa_inimigo = self.rect.inflate(-14, -14)    # 7 px de folga em cada lado
+        # usa uma caixa menor que o desenho: só recebe dano se encostar de verdade
+        caixa_inimigo = self.rect.inflate(-8, -8)    # 4 px de folga em cada lado
         caixa_jogador = player.rect.inflate(-8, -8)    # 4 px de folga em cada lado
         return self.is_active(current_world) and caixa_inimigo.colliderect(caixa_jogador)
 
