@@ -523,6 +523,23 @@ def construir_monstro(nome, world, tamanho):
     return pygame.transform.smoothscale(img, (round(img.get_width() * fator), round(img.get_height() * fator)))
 
 
+ESP_CONTORNO = 2   # quão grossa é a linha do contorno (em pixels)
+
+
+def _contorno(img, cor):
+    # recebe uma imagem e devolve outra com SÓ a linha em volta do desenho (o meio fica vazio)
+    e = ESP_CONTORNO
+    mascara = pygame.mask.from_surface(img, 60)                                         # descobre onde a imagem tem desenho e onde é vazio
+    desenho_pintado = mascara.to_surface(setcolor=cor + (255,), unsetcolor=(0, 0, 0, 0))  # o desenho todo pintado de uma cor só
+    miolo = mascara.to_surface(setcolor=(0, 0, 0, 255), unsetcolor=(0, 0, 0, 0))          # o desenho todo preto: serve pra apagar o meio
+    s = pygame.Surface((img.get_width() + 2 * e, img.get_height() + 2 * e), pygame.SRCALPHA)  # imagem vazia um pouco maior, pra linha caber
+    for dx in range(-e, e + 1):                                                         # cola o desenho pintado várias vezes,
+        for dy in range(-e, e + 1):                                                     # um pouquinho deslocado pra cada lado
+            s.blit(desenho_pintado, (e + dx, e + dy))                                   # isso deixa o desenho "mais gordinho"
+    s.blit(miolo, (e, e), special_flags=pygame.BLEND_RGBA_SUB)                          # apaga o meio: sobra só a linha de fora
+    return s
+
+
 # ---------------------------------------------------------------------------
 # Rio (água azul-esverdeada na Luz, água roxa brilhante na Sombra)
 # ---------------------------------------------------------------------------
@@ -805,12 +822,54 @@ class LevelTheme:
         screen.blit(img, (x, hazard.rect.bottom - img.get_height() + 1))  # apoiado no chão
 
     def draw_enemy_outline(self, screen, enemy, world):
-        # TODO(Pessoa B): contorno de um inimigo do outro mundo (world = mundo atual do jogador)
-        pass
+        # desenha só a LINHA EM VOLTA de um inimigo que é do OUTRO mundo
+        # (só aparece quando o jogador pega o pó de penumbra)
+        mundo_dele = enemy.world                                  # o mundo a que esse inimigo pertence
+        tamanho = round(enemy.rect.height * ESCALA_INIMIGO)       # mesmo tamanho do desenho normal do inimigo
+        monstros = self.cfg.get("monstros")                       # lista de monstros do tema (só a masmorra tem)
+        img = None                                                # a imagem do inimigo, ainda não achei
+        voa = False                                               # se o inimigo fica flutuando
+        if monstros:                                              # se o tema tem monstros com imagem...
+            nome, voa = monstros[getattr(enemy, "indice_visual", enemy.left_limit) % len(monstros)]  # escolhe o monstro desse inimigo
+            chave = ("mon", nome, tamanho, mundo_dele)            # nome da gaveta onde a imagem fica guardada
+            if chave not in self.cache:                           # se ainda não está guardada...
+                self.cache[chave] = construir_monstro(nome, mundo_dele, tamanho)  # carrega e guarda
+            img = self.cache[chave]                               # pega a imagem da gaveta
+        if img is None:                                           # se não achou imagem, usa o desenho feito por código
+            chave = ("ini", enemy.rect.size, mundo_dele)
+            if chave not in self.cache:
+                self.cache[chave] = construir_inimigo(self.nome, mundo_dele, tamanho)
+            img = self.cache[chave]
+            voa = INIMIGOS[(self.nome, "light" if mundo_dele == WORLD_LIGHT else "shadow")][2]
+
+        chave_cont = ("cont",) + chave                            # gaveta do contorno (assim ele é feito uma vez só)
+        if chave_cont not in self.cache:                          # se o contorno ainda não foi feito...
+            cor = self.cfg["brilho_luz"] if mundo_dele == WORLD_LIGHT else self.cfg["brilho_sombra"]  # dourado (Luz) ou roxo (Sombra)
+            self.cache[chave_cont] = _contorno(img, cor)          # faz o contorno e guarda
+        cont = self.cache[chave_cont]                             # pega o contorno pronto
+
+        if enemy.speed < 0:                                       # se o inimigo anda pra esquerda...
+            cont = pygame.transform.flip(cont, True, False)       # vira o contorno pro mesmo lado
+        flutua = 0                                                # quanto o inimigo sobe e desce
+        if voa:                                                   # fantasma, olho e chama ficam flutuando
+            flutua = int(math.sin(pygame.time.get_ticks() / 200 + enemy.left_limit) * 3) - 6
+        x = enemy.rect.centerx - cont.get_width() // 2            # centraliza o contorno no inimigo
+        screen.blit(cont, (x, enemy.rect.bottom - cont.get_height() + ESP_CONTORNO + flutua))  # cola na tela, com os pés no chão
 
     def draw_hazard_outline(self, screen, hazard, world):
-        # TODO(Pessoa B): contorno de um espinho do outro mundo (world = mundo atual do jogador)
-        pass
+        # desenha só a LINHA EM VOLTA de um espinho que é do OUTRO mundo
+        # (só aparece quando o jogador pega o pó de penumbra)
+        mundo_dele = hazard.world                                 # o mundo a que esse espinho pertence
+        chave = ("esp", hazard.rect.size, mundo_dele)             # mesma gaveta que o draw_hazard usa
+        if chave not in self.cache:                               # se a imagem do espinho ainda não existe...
+            self.cache[chave] = construir_espinhos(self.nome, hazard.rect.width, hazard.rect.height, mundo_dele)
+        chave_cont = ("cont",) + chave                            # gaveta do contorno
+        if chave_cont not in self.cache:                          # se o contorno ainda não foi feito...
+            cor = self.cfg["brilho_luz"] if mundo_dele == WORLD_LIGHT else self.cfg["brilho_sombra"]  # dourado (Luz) ou roxo (Sombra)
+            self.cache[chave_cont] = _contorno(self.cache[chave], cor)
+        cont = self.cache[chave_cont]                             # pega o contorno pronto
+        x = hazard.rect.centerx - cont.get_width() // 2           # centraliza no espinho
+        screen.blit(cont, (x, hazard.rect.bottom - cont.get_height() + 1 + ESP_CONTORNO))  # cola na tela, apoiado no chão
 
     def numerar_inimigos(self, inimigos):
         # numera só os inimigos de verdade (a lista também pode ter espinhos)
