@@ -48,25 +48,28 @@ class DarkCrystal(Collectible):
 
 
 class PenumbraDust(Collectible):
-    type_name = "pó de penumbra"
+    type_name = "pó de penumbra"   # efeito: mostra o outro mundo por 10 s (ativado no game.py)
     color = PENUMBRA_DUST_COLOR
-    # world None e required False (opcional): vale nos dois mundos
+
 
 class ExtraLife(Collectible):
-    type_name = "vida extra"
+    type_name = "vida max"         # efeito: +1 coração, até o máximo (ativado no game.py)
     color = EXTRA_LIFE_COLOR
 
 
 class Shield(Collectible):
-    type_name = "escudo"
+    type_name = "escudo"           # efeito: invulnerável por 3 s (ativado no game.py)
     color = SHIELD_COLOR
 
 
 def collect_touching(player_rect, collectibles, scoreboard, mundo=None):
-    """Coleta todos os itens que o jogador está tocando e os remove da lista."""
+    """Coleta os itens tocados, remove da lista e devolve a lista dos itens coletados."""
+    coletados = []
     for item in collectibles[:]:          # [:] percorre uma cópia, para poder remover
         if mundo is not None and not item.collectable_in(mundo):
             continue                      # item de outro mundo não pode ser coletado aqui
         if player_rect.colliderect(item.rect):
             item.collect(scoreboard)
             collectibles.remove(item)
+            coletados.append(item)
+    return coletados
