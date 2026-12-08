@@ -71,10 +71,10 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
         self.scoreboard = Scoreboard()                # placar com a contagem por tipo
 
         self.estado = "menu"  # menu do jogo
-        self.menu_image = pygame.image.load("assets/images/menu.png")          # carrega a imagem do menu
-        self.opções_image = pygame.image.load("assets/images/opções.png")      # carrega a imagem da tela de opções
-        self.controle_image = pygame.image.load("assets/images/controle.png")  # carrega a imagem da tela de controle
-        self.som_image = pygame.image.load("assets/images/som.png")            # carrega a imagem da tela de som
+        self.menu_image = pygame.image.load("assets/images/telas/menu.png")          # carrega a imagem do menu
+        self.opções_image = pygame.image.load("assets/images/telas/opções.png")      # carrega a imagem da tela de opções
+        self.controle_image = pygame.image.load("assets/images/telas/controle.png")  # carrega a imagem da tela de controle
+        self.som_image = pygame.image.load("assets/images/telas/som.png")            # carrega a imagem da tela de som
 
         # retângulos dos botões do menu (posição e tamanho)
         self.rect_novo_jogo = pygame.Rect(550, 505, 181, 37)  # Área clicável de Novo Jogo
@@ -124,15 +124,32 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
         else:  # Se não restam vidas
             self.estado = "game_over"  # fim de jogo quando acabarem as vidas
 
+    # novo
+    def carregar_fase(self, numero_fase):  # Carrega uma fase específica e reseta estado local da fase
+        self.level = Level(numero_fase)                        # Carrega a nova fase
+        self.scoreboard.reset()                                # Zera o placar de coletáveis para a nova fase
+        self.player.respawn_point = self.level.player_spawn    # Atualiza o spawn para o início da nova fase
+        self.respawnar()                                       # Posiciona o jogador no início da nova fase
+
+    # novo
     def avancar_fase(self):  # Carrega a próxima fase quando o jogador entra no portal
         proximo_numero = self.level.level_number + 1  # Calcula o número da próxima fase
-        if proximo_numero > ULTIMA_FASE:
+        if proximo_numero > ULTIMA_FASE: # Se passou da última fase, o jogador venceu o jogo
             self.estado = "vitoria"
             return
-        self.level = Level(proximo_numero)            # Carrega a nova fase
-        self.scoreboard.reset()                       # Zera o placar de coletáveis para a nova fase
-        self.player.respawn_point = self.level.player_spawn  # Atualiza o spawn para o início da nova fase
-        self.respawnar()                              # Posiciona o jogador no início da nova fase
+
+        cena_por_fase = {  # Liga cada número de fase à chave da história correspondente
+            2: "fase_2",
+            3: "fase_3",
+            4: "fase_4",
+        }
+        cena_chave = cena_por_fase.get(proximo_numero) # Obtém a chave da história para a próxima fase, se existir
+
+        if cena_chave and cena_chave in story.HISTORIAS.get(getattr(self, "idioma", "pt"), {}): # Se houver história para essa fase, abre a tela de história
+            story.abrir_historia(self, cena_chave, proximo_estado="jogo", fase_alvo=proximo_numero) # Abre a tela de história para a próxima fase, passando o estado "jogo" e o número da fase alvo
+            return
+
+        self.carregar_fase(proximo_numero)  # Se não houver história para essa fase, carrega direto
 
     def reiniciar_partida(self, fase=None):  # Reinicia a fase atual (Game Over/Pausa) ou começa da Fase 1 (Novo Jogo)
         fase_alvo = fase if fase is not None else self.level.level_number  # Mantém a fase atual se nenhuma fase for passada
@@ -168,9 +185,6 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
 
             elif self.estado == "game_over":  # Tela de game over
                 menu.tela_game_over(self)  # Executa tela de game over
-            # novo
-            elif self.estado == "vitoria":  # Tela de vitória
-                menu.tela_vitoria(self)  # Executa tela de vitória
 
             elif self.estado == "jogo":  # Gameplay principal
                 self.tela_jogo()  # Executa um quadro da fase

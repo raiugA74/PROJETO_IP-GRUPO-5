@@ -95,7 +95,7 @@ def tela_menu(game):  # Renderiza e controla a tela inicial do menu
             if game.botao_pressionado is not None and game.botao_pressionado.collidepoint(pos):  # Confirma que soltou no mesmo botão
                 if game.botao_pressionado == game.rect_novo_jogo:  # Botão "Novo Jogo"
                     game.reiniciar_partida(fase=1)  # Prepara a partida do zero na Fase 1
-                    story.abrir_historia(game, "intro", proximo_estado="jogo", fase_alvo=1)  # Mostra a história antes de começar
+                    story.abrir_historia(game, "intro", proximo_estado="jogo", fase_alvo=1)
                 elif game.botao_pressionado == game.rect_continuar:  # Botão "Continuar"
                     carregar_jogo(game)  # Carrega jogo salvo
                 elif game.botao_pressionado == game.rect_opcoes:  # Botão "Opções"
@@ -471,26 +471,6 @@ def tela_game_over(game):  # Renderiza e controla a tela de Game Over
         elif event.type == pygame.KEYDOWN:  # Tecla pressionada
             if event.key == pygame.K_RETURN:  # ENTER reinicia a fase atual (mantém o progresso de fases)
                 game.reiniciar_partida()  # Recomeça na fase onde morreu
-            elif event.key == pygame.K_ESCAPE:  # ESC volta ao menu
-                game.estado = "menu"  # Muda estado para menu
-
-    pygame.display.flip()  # Atualiza tela
-    game.clock.tick(FPS)  # Limita taxa de atualização aos FPS configurados
-
-def tela_vitoria(game):  # Renderiza e controla a tela de vitória
-    game.screen.fill((0, 0, 0))  # Fundo preto
-    font_titulo = pygame.font.SysFont("arial", 30)  # Fonte do título
-    t1 = font_titulo.render(tr(game, "vitoria"), True, (255, 255, 255))  # Texto principal "Vitória"
-    t2 = game.font.render(tr(game, "dica_vitoria"), True, (200, 200, 200))  # Instruções de teclas
-    game.screen.blit(t1, (SCREEN_WIDTH // 2 - t1.get_width() // 2, 250))  # Centraliza "Vitória"
-    game.screen.blit(t2, (SCREEN_WIDTH // 2 - t2.get_width() // 2, 310))  # Centraliza instruções
-
-    for event in pygame.event.get():  # Processa eventos
-        if event.type == pygame.QUIT:  # Fechar janela
-            game.running = False  # Encerra jogo
-        elif event.type == pygame.KEYDOWN:  # Tecla pressionada
-            if event.key == pygame.K_RETURN:  # ENTER reinicia o jogo do início
-                game.reiniciar_partida(fase=1)  # Começa na fase inicial
             elif event.key == pygame.K_ESCAPE:  # ESC volta ao menu
                 game.estado = "menu"  # Muda estado para menu
 
