@@ -17,7 +17,6 @@ import menu  # Módulo das telas de menu, opções, som, controle e game over
 import telas # tela final de vitória
 from save_manager import salvar_jogo  # Função para salvar o progresso do jogo
 import story  # Módulo da tela de história e narrativa do jogo
-from idiomas import tr  # Função de tradução (pt / en)
 
 
 def bind_pressionado(bind, keys=None, mouse_pressed=None, evento=None):  # Verifica se uma ação (tecla/mouse) foi ativada
@@ -156,7 +155,7 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
         self.player.reiniciar_vidas()                        # Restaura as 3 vidas e zera os danos
         self.reiniciar_coletaveis()                          # Recoloca os coletáveis da fase e zera o placar
         self.player.respawn_point = self.level.player_spawn  # Define o spawn no início da fase alvo
-        if fase is not None:  # Novo Jogo / jogar de novo: partida do zero
+        if fase is not None : # Novo Jogo / jogar de novo: partida do zero
             self.tempo_jogo = 0.0  # cronometro agora acumula mesmo com game over e só reseta quando o player desiste
         self.respawnar()       # Coloca o jogador no início e centraliza a câmera
         self.estado = "jogo"   # Entra no estado de jogo ativo
@@ -179,17 +178,14 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
             elif self.estado == "controle":  # Tela de controle
                 menu.tela_controle(self)  # Executa tela de controle
 
-            elif self.estado == "idioma":  # Tela de idioma
-                menu.tela_idioma(self)  # Executa tela de idioma
-
             elif self.estado == "game_over":  # Tela de game over
                 menu.tela_game_over(self)  # Executa tela de game over
 
-            elif self.estado == "vitoria":  # Tela de vitória feita pelo grupo
-                telas.tela_vitoria(self)  # Executa tela de vitória
-
             elif self.estado == "jogo":  # Gameplay principal
                 self.tela_jogo()  # Executa um quadro da fase
+
+            elif self.estado == "vitoria":
+                telas.tela_vitoria(self) # acabou o jogo.tela de vitória
 
     def tela_jogo(self):  # Atualiza eventos, lógica e desenho da fase
         # 1. Eventos: o que o jogador fez?
@@ -268,10 +264,8 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
         area = pygame.Rect(int(self.camera.x), int(self.camera.y), SCREEN_WIDTH, SCREEN_HEIGHT)  # Define retângulo visível da câmera
         self.screen.blit(self.mundo_surface, (0, 0), area)  # cola esse recorte na tela, começando no canto (0, 0)
 
-        self.scoreboard.draw(self.screen, self.font, self.player.vidas, self.current_world)  # placar direto na tela, por isso fica parado (não anda com a câmera)
-
         self.scoreboard.draw(self.screen, self.font, self.player.vidas, self.current_world)  # mostra o placar junto as vidas em formato de coração
-        
+
         # Formata o tempo em MM:SS
         segundos_totais = int(self.tempo_jogo)  # Converte tempo decorrido para segundos inteiros
         minutos = segundos_totais // 60  # Calcula minutos completos
