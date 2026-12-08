@@ -17,8 +17,7 @@ from levels.level_art import tema                   # desenho dos contornos do o
 import menu  # Módulo das telas de menu, opções, som, controle e game over
 import telas # tela final de vitória
 from save_manager import salvar_jogo  # Função para salvar o progresso do jogo
-import story  # Módulo da tela de história e narrativa do jogo
-from idiomas import tr  # Função de tradução (pt / en)
+
 
 def bind_pressionado(bind, keys=None, mouse_pressed=None, evento=None):  # Verifica se uma ação (tecla/mouse) foi ativada
     if not (isinstance(bind, tuple) and len(bind) == 2):  # Garante que o bind seja uma tupla (tipo, código)
@@ -72,10 +71,10 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
         self.scoreboard = Scoreboard()                # placar com a contagem por tipo
 
         self.estado = "menu"  # menu do jogo
-        self.menu_image = pygame.image.load("assets/images/telas/menu.png")          # carrega a imagem do menu
-        self.opções_image = pygame.image.load("assets/images/telas/opções.png")      # carrega a imagem da tela de opções
-        self.controle_image = pygame.image.load("assets/images/telas/controle.png")  # carrega a imagem da tela de controle
-        self.som_image = pygame.image.load("assets/images/telas/som.png")            # carrega a imagem da tela de som
+        self.menu_image = pygame.image.load("assets/images/menu.png")          # carrega a imagem do menu
+        self.opções_image = pygame.image.load("assets/images/opções.png")      # carrega a imagem da tela de opções
+        self.controle_image = pygame.image.load("assets/images/controle.png")  # carrega a imagem da tela de controle
+        self.som_image = pygame.image.load("assets/images/som.png")            # carrega a imagem da tela de som
 
         # retângulos dos botões do menu (posição e tamanho)
         self.rect_novo_jogo = pygame.Rect(550, 505, 181, 37)  # Área clicável de Novo Jogo
@@ -149,32 +148,15 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
         else:  # Se não restam vidas
             self.estado = "game_over"  # fim de jogo quando acabarem as vidas
 
-    # novo
-    def carregar_fase(self, numero_fase):  # Carrega uma fase específica e reseta estado local da fase
-        self.level = Level(numero_fase)                        # Carrega a nova fase
-        self.scoreboard.reset()                                # Zera o placar de coletáveis para a nova fase
-        self.player.respawn_point = self.level.player_spawn    # Atualiza o spawn para o início da nova fase
-        self.respawnar()                                       # Posiciona o jogador no início da nova fase
-
-    # novo
     def avancar_fase(self):  # Carrega a próxima fase quando o jogador entra no portal
         proximo_numero = self.level.level_number + 1  # Calcula o número da próxima fase
-        if proximo_numero > ULTIMA_FASE: # Se passou da última fase, o jogador venceu o jogo
+        if proximo_numero > ULTIMA_FASE:
             self.estado = "vitoria"
             return
-
-        cena_por_fase = {  # Liga cada número de fase à chave da história correspondente
-            2: "fase_2",
-            3: "fase_3",
-            4: "fase_4",
-        }
-        cena_chave = cena_por_fase.get(proximo_numero) # Obtém a chave da história para a próxima fase, se existir
-
-        if cena_chave and cena_chave in story.HISTORIAS.get(getattr(self, "idioma", "pt"), {}): # Se houver história para essa fase, abre a tela de história
-            story.abrir_historia(self, cena_chave, proximo_estado="jogo", fase_alvo=proximo_numero) # Abre a tela de história para a próxima fase, passando o estado "jogo" e o número da fase alvo
-            return
-
-        self.carregar_fase(proximo_numero)  # Se não houver história para essa fase, carrega direto
+        self.level = Level(proximo_numero)            # Carrega a nova fase
+        self.scoreboard.reset()                       # Zera o placar de coletáveis para a nova fase
+        self.player.respawn_point = self.level.player_spawn  # Atualiza o spawn para o início da nova fase
+        self.respawnar()                              # Posiciona o jogador no início da nova fase
 
     def reiniciar_partida(self, fase=None):  # Reinicia a fase atual (Game Over/Pausa) ou começa da Fase 1 (Novo Jogo)
         fase_alvo = fase if fase is not None else self.level.level_number  # Mantém a fase atual se nenhuma fase for passada
@@ -193,9 +175,6 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
             if self.estado == "menu":  # Tela do menu principal
                 menu.tela_menu(self)  # Executa tela de menu
 
-            elif self.estado == "historia":  # Tela de história
-                story.tela_historia(self)  # Executa tela de história
-
             elif self.estado == "opções":  # Tela de opções
                 menu.tela_opcoes(self)  # Executa tela de opções
 
@@ -204,9 +183,6 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
 
             elif self.estado == "controle":  # Tela de controle
                 menu.tela_controle(self)  # Executa tela de controle
-            # novo
-            elif self.estado == "idioma":  # Tela de idioma  
-                menu.tela_idioma(self)  # Executa tela de idioma
 
             elif self.estado == "game_over":  # Tela de game over
                 menu.tela_game_over(self)  # Executa tela de game over
@@ -298,18 +274,14 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
         area = pygame.Rect(int(self.camera.x), int(self.camera.y), SCREEN_WIDTH, SCREEN_HEIGHT)  # Define retângulo visível da câmera
         self.screen.blit(self.mundo_surface, (0, 0), area)  # cola esse recorte na tela, começando no canto (0, 0)
 
-        self.scoreboard.draw(self.screen, self.font, self.player.vidas, self.current_world)  # placar direto na tela, por isso fica parado (não anda com a câmera)
+        self.scoreboard.draw(self.screen, self.font, self.player.vidas, self.current_world, self.level.collectibles)  # mostra o placar junto as vidas em formato de coração
 
-        # vidas no canto direito como contador numérico
-        texto_vidas = self.font.render(f"{tr(self, 'vidas')}: {self.player.vidas}", True, (255, 255, 255)) # Renderiza o texto de vidas com a fonte definida, mostrando o número de vidas restantes do jogador
-        self.screen.blit(texto_vidas, (SCREEN_WIDTH - 140, 10)) # Desenha o texto de vidas no canto superior direito da tela
-
-        # Formata o tempo em MM:SS (teve alterações)
-        segundos_totais = int(self.tempo_jogo) # Converte o tempo de jogo em segundos inteiros
-        minutos = segundos_totais // 60 # Calcula os minutos totais
-        segundos = segundos_totais % 60 # Calcula os segundos restantes após os minutos
-        texto_tempo = self.font.render(f"{tr(self, 'tempo')}: {minutos:02d}:{segundos:02d}", True, (255, 255, 255)) # Renderiza o texto do tempo no formato MM:SS
-        self.screen.blit(texto_tempo, (SCREEN_WIDTH - 140, 38)) # Desenha o texto do tempo no canto superior direito da tela, abaixo do contador de vidas
+        # Formata o tempo em MM:SS
+        segundos_totais = int(self.tempo_jogo)  # Converte tempo decorrido para segundos inteiros
+        minutos = segundos_totais // 60  # Calcula minutos completos
+        segundos = segundos_totais % 60  # Calcula segundos restantes
+        texto_tempo = self.font.render(f"Tempo: {minutos:02d}:{segundos:02d}", True, (255, 255, 255))  # Renderiza cronômetro formatado
+        self.screen.blit(texto_tempo, (SCREEN_WIDTH - 140, 50))  # Desenha cronômetro abaixo das vidas
         pygame.display.flip()  # Atualiza o display com tudo que foi desenhado no quadro
 
         self.clock.tick(FPS)  # limita a 60 quadros por segundo
