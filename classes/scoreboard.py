@@ -1,5 +1,5 @@
 import pygame
-from constants import WORLD_LIGHT, WORLD_SHADOW
+from constants import WORLD_LIGHT, WORLD_SHADOW, FPS, PENUMBRA_DUST_COLOR, SHIELD_COLOR
 
 
 class Scoreboard:
@@ -39,8 +39,22 @@ class Scoreboard:
             img = cheio if i < vidas else vazio   # vida que ainda tem = cheio, perdida = escuro
             tela.blit(img, (x + i * (largura + espaco), y))
 
-    def draw(self, screen, font, vidas, mundo, collectibles=()):   # mostra corações + coletáveis
+    def desenhar_efeitos(self, tela, font, efeitos, y=80, margem=20):   # timers dos coletaveis abaixo do cronômetro
+        for nome, rotulo, cor in (("penumbra", "Penumbra", PENUMBRA_DUST_COLOR),
+                                  ("escudo", "Escudo", SHIELD_COLOR)):
+            restante = efeitos.get(nome, 0)   # em quadros p segundo
+            if restante <= 0:
+                continue                      # efeito inativo: não aparece o timer na tela
+            texto = f"{rotulo}: {(restante + FPS - 1) // FPS}s"   # arredonda para cima (teto)
+            imagem = font.render(texto, True, cor)
+            posicao = imagem.get_rect(topright=(tela.get_width() - margem, y))
+            tela.blit(font.render(texto, True, (0, 0, 0)), posicao.move(2, 2))   # sombra
+            tela.blit(imagem, posicao)
+            y += 30
+
+    def draw(self, screen, font, vidas, mundo, collectibles=(), efeitos=None):   # mostra corações + coletáveis
         self.desenhar_vidas(screen, vidas, mundo)   # corações no canto superior direito
+        self.desenhar_efeitos(screen, font, efeitos or {})   # timers dos efeitos ativos
         cor = (255, 255, 255)  # placar sempre branco, nos dois mundos
         y = 10
         for name, amount in self.counts.items():
@@ -51,7 +65,8 @@ class Scoreboard:
                     continue                         # a fase não tem esse cristal: não mostra
                 texto = f"{name}: {amount}/{total}"
             else:
-                texto = f"{name}: {amount}"
+                rotulo = "vida extra" if name == "vida max" else name   # muda só o que aparece na tela
+                texto = f"{rotulo}: {amount}"
             text = font.render(texto, True, cor)
             screen.blit(text, (10, y))
             y += 26

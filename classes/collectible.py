@@ -30,6 +30,8 @@ class Collectible:
 
     def draw(self, screen, world=None, so_contorno=False):
         # world: mundo atual; so_contorno: desenha só o contorno (item do outro mundo na penumbra)
+        if world is not None and not so_contorno and not self.visible_in(world):
+            return   # item de outro mundo não aparece (a não ser como contorno da penumbra)
         tema.draw_collectible(screen, self, world, so_contorno)
 
 
