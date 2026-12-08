@@ -5,7 +5,7 @@ from constants import (
 from classes.game_object import Platform
 from classes.hazard import Hazard, River, SpikePit
 from classes.enemy import Enemy
-from classes.collectible import LightCrystal, DarkCrystal, PenumbraDust
+from classes.collectible import LightCrystal, DarkCrystal, PenumbraDust, ExtraLife, Shield
 from classes.portal import Portal
 
 
@@ -78,11 +78,10 @@ def get_level_1():
         DarkCrystal(2698, 341),      # galho 2 da grande árvore
         DarkCrystal(2833, 166),      # copa final (y = 200 - 34)
 
-        # Pó de penumbra: só sobre plataformas neutras (existem nos dois mundos)
-        PenumbraDust(43, 411),       # barranco alto esquerdo
-        PenumbraDust(250, 526),      # rocha baixa esquerda
-        PenumbraDust(1388, 451),     # tronco cortado (y = 485 - 34)
-        PenumbraDust(2338, 506),     # base da grande árvore
+        # Pó de penumbra: só 1, no início, perto do guarda
+        PenumbraDust(560, 636),      # chão inicial, entre os espinhos, na patrulha do guarda
+        Shield(1055, 331),           # escudo raro no ramo elevado direito (topo y = 365)
+        ExtraLife(1978, 401),        # vida max rara no galho de descida da Luz (topo y = 435)
     ]
 
     enemies = [
@@ -108,7 +107,7 @@ def get_level_1():
         Enemy(2520, ground_y - ENEMY_SIZE, 2420, 2960, world=WORLD_SHADOW),
 
         # Guarda da Copa Final (patrulha entre 2810 e 2895, sem cobrir o portal em 2905)
-        Enemy(2830, 200 - ENEMY_SIZE, 2810, 2895, world=WORLD_SHADOW),
+        Enemy(2830, 200 - ENEMY_SIZE, 2810, 2895, world=WORLD_SHADOW, speed=1),  # mais lento para dar tempo de pegar o cristal
     ]
 
     # Portal no canto direito da Copa Final (topo da plataforma em y = 200 -> 200 - 64 = 136)
@@ -207,6 +206,8 @@ def get_level_2():
         DarkCrystal(2370, 145),        # cristal alto acima da plataforma suspensa (Sombra)
         LightCrystal(2655, 251),       # degrau de conexão (Luz)
         DarkCrystal(2830, 161),        # santuário do portal (Sombra - y = 195 - 34)
+        ExtraLife(2470, 336),          # vida max rara na ponte grande (topo y = 370)
+        Shield(1700, 481),             # escudo raro na 3ª ponte inferior (topo y = 515)
     ]
 
     enemies = [
@@ -345,6 +346,12 @@ def get_level_3():
         LightCrystal(2540, 246),       # degrau superior 2 (Luz)
         DarkCrystal(2670, 251),        # patamar alto antes do portal (Sombra)
         LightCrystal(2850, 171),       # cristal final no Santuário do Portal (Luz)
+
+        # --- Pó de penumbra: 2 nesta fase ---
+        PenumbraDust(1240, 636),       # chão entre os dois primeiros fossos (neutro)
+        PenumbraDust(1828, 481),       # topo do 2º pilar divisor (neutro)
+        Shield(2225, 366),             # escudo raro na entrada da Torre (topo y = 400)
+        ExtraLife(1240, 276),          # vida max rara no salto da Luz do Poço (topo y = 310)
     ]
 
     enemies = [
