@@ -6,7 +6,8 @@ class Scoreboard:
     """Conta os itens coletados e mostra as vidas em corações (um sprite por mundo)."""
 
     def __init__(self, vidas_max=3):
-        self.counts = {"light cristal": 0, "dark cristal": 0, "pó de penumbra": 0}  # dicionario dos coletaveis
+        self.counts = {"cristal de luz": 0, "cristal da sombra": 0, "pó de penumbra": 0,
+               "vida extra": 0, "escudo": 0}  # dicionario dos coletaveis
         self.vidas_max = vidas_max  # quantos corações aparecem no total
         self.coracoes = {  # para cada mundo: (coração cheio, coração vazio)
             WORLD_LIGHT: self._carregar_coracao("assets/images/hud/coracao_luz.png"),
@@ -36,10 +37,20 @@ class Scoreboard:
             img = cheio if i < vidas else vazio   # vida que ainda tem = cheio, perdida = escuro
             tela.blit(img, (x + i * (largura + espaco), y))
 
-    def draw(self, screen, font, vidas, mundo):   # mostra corações + coletáveis
+    CRISTAIS = ("cristal de luz", "cristal de sombra")   # os que precisam ser coletados obrigatoriamente (contador x/total)
+
+    def draw(self, screen, font, vidas, mundo, collectibles=()):   # mostra corações + coletáveis
         self.desenhar_vidas(screen, vidas, mundo)   # corações no canto superior direito
-        y = 10   # coletáveis voltam ao topo esquerdo, já que os corações saíram de lá
+        y = 10
         for name, amount in self.counts.items():
-            text = font.render(f"{name}: {amount}", True, (255, 255, 255))
+            if name in self.CRISTAIS:
+                restantes = sum(1 for c in collectibles if c.type_name == name)
+                total = amount + restantes           # já coletados + os que faltam
+                if total == 0:
+                    continue                         # a fase não tem esse cristal: não mostra
+                texto = f"{name}: {amount}/{total}"
+            else:
+                texto = f"{name}: {amount}"
+            text = font.render(texto, True, (255, 255, 255))
             screen.blit(text, (10, y))
             y += 26
