@@ -320,7 +320,7 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
         area = pygame.Rect(int(self.camera.x), int(self.camera.y), SCREEN_WIDTH, SCREEN_HEIGHT)  # Define retângulo visível da câmera
         self.screen.blit(self.mundo_surface, (0, 0), area)  # cola esse recorte na tela, começando no canto (0, 0)
 
-        self.scoreboard.draw(self.screen, self.font, self.player.vidas, self.current_world, self.level.collectibles)  # mostra o placar junto as vidas em formato de coração
+        self.scoreboard.draw(self.screen, self.font, self.player.vidas, self.current_world, self.level.collectibles, self.efeitos)  # mostra o placar junto as vidas em formato de coração
 
         # Formata o tempo em MM:SS
         segundos_totais = int(self.tempo_jogo)  # Converte tempo decorrido para segundos inteiros
