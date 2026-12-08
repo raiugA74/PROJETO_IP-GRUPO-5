@@ -3,6 +3,7 @@ import math
 import random
 import json
 import os
+import story
 
 from constants import SCREEN_WIDTH, FPS  # Largura da tela e taxa de quadros por segundo
 from save_manager import salvar_jogo, carregar_jogo  # Funções de salvar e carregar progresso
@@ -87,7 +88,7 @@ def tela_menu(game):  # Renderiza e controla a tela inicial do menu
             pos = event.pos  # Posição do mouse ao soltar
             if game.botao_pressionado is not None and game.botao_pressionado.collidepoint(pos):  # Confirma que soltou no mesmo botão
                 if game.botao_pressionado == game.rect_novo_jogo:  # Botão "Novo Jogo"
-                    game.reiniciar_partida(fase=1)  # Começa sempre do zero na Fase 1
+                    story.abrir_historia(game, "intro", proximo_estado="jogo", fase_alvo=1)
                 elif game.botao_pressionado == game.rect_continuar:  # Botão "Continuar"
                     carregar_jogo(game)  # Carrega jogo salvo
                 elif game.botao_pressionado == game.rect_opcoes:  # Botão "Opções"
