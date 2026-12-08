@@ -312,6 +312,10 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
         if self.player.hit_timer == 0 or (self.player.hit_timer // 5) % 2 == 0:  # pisca enquanto está invulnerável
             self.animador.draw(self.mundo_surface, self.player)    # desenha o jogador no mundo inteiro
 
+        if self.player.hit_timer == 0 or (self.player.hit_timer // 5) % 2 == 0:  # pisca enquanto está invulnerável
+            self.animador.draw(self.mundo_surface, self.player)    # desenha o jogador no mundo 
+        self.player.desenhar_escudo(self.mundo_surface, self.efeitos["escudo"])  # animação do escudo
+
         # recorta só a parte que a câmera enxerga (um retângulo do tamanho da tela)
         area = pygame.Rect(int(self.camera.x), int(self.camera.y), SCREEN_WIDTH, SCREEN_HEIGHT)  # Define retângulo visível da câmera
         self.screen.blit(self.mundo_surface, (0, 0), area)  # cola esse recorte na tela, começando no canto (0, 0)

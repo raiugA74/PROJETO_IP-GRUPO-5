@@ -2,7 +2,8 @@ import pygame
 from constants import (PLAYER_SIZE, PLAYER_SPEED, PLAYER_COLOR,
                        LEVEL_WIDTH, LEVEL_HEIGHT,
                        GRAVITY, JUMP_FORCE, MAX_FALL_SPEED, JUMP_CUT,
-                       PLAYER_LIVES, INVULN_FRAMES)
+                       PLAYER_LIVES, INVULN_FRAMES,
+                       SHIELD_DURATION, SHIELD_COLOR)
 
 
 class Player:
@@ -128,3 +129,28 @@ class Player:
 
     def draw(self, screen):                             # desenha o jogador na tela
         pygame.draw.rect(screen, self.color, self.rect)
+
+    def desenhar_escudo(self, surface, tempo_restante):
+        if tempo_restante <= 0:   # sem escudo, não mostra o escudo visualmente
+            return
+
+        raio = self.rect.height   # tamanho da bolha bolha
+        passado = SHIELD_DURATION - tempo_restante   # tempo que passou desde a coleta do escudo
+
+        # área transparente onde os círculos são desenhados
+        tam = raio * 6
+        camada = pygame.Surface((tam, tam), pygame.SRCALPHA)
+        centro = (tam // 2, tam // 2)
+
+        # onda de coleta: cresce e some nos primeiros 20 quadros
+        if passado < 20:
+            raio_onda = raio + passado * raio // 12
+            alfa = 255 - passado * 12
+            pygame.draw.circle(camada, (*SHIELD_COLOR, alfa), centro, raio_onda, 4)
+
+        # bolha: pisca no último segundo para o jogador saber quando vai acabar
+        if tempo_restante > 60 or (tempo_restante // 6) % 2 == 0:
+            pygame.draw.circle(camada, (*SHIELD_COLOR, 70), centro, raio)       # preenchimento
+            pygame.draw.circle(camada, (*SHIELD_COLOR, 220), centro, raio, 2)   # borda
+
+        surface.blit(camada, camada.get_rect(center=self.rect.center))
