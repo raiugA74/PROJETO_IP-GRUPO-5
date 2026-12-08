@@ -13,10 +13,11 @@ from classes.camera import Camera                    # camera que se move
 from levels.level import Level                       # a classe da fase
 from classes.sprite_sheet import PlayerAnimator      # animação do jogador
 from audio import AudioManager                       # sons do jogo
-from levels.level_art import tema                   # desenho dos contornos do outro mundo (quando coleta a penumbra)
 import menu  # Módulo das telas de menu, opções, som, controle e game over
 import telas # tela final de vitória
 from save_manager import salvar_jogo  # Função para salvar o progresso do jogo
+import story  # Módulo da tela de história e narrativa do jogo
+from idiomas import tr  # Função de tradução (pt / en)
 
 
 def bind_pressionado(bind, keys=None, mouse_pressed=None, evento=None):  # Verifica se uma ação (tecla/mouse) foi ativada
@@ -71,10 +72,10 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
         self.scoreboard = Scoreboard()                # placar com a contagem por tipo
 
         self.estado = "menu"  # menu do jogo
-        self.menu_image = pygame.image.load("assets/images/menu.png")          # carrega a imagem do menu
-        self.opções_image = pygame.image.load("assets/images/opções.png")      # carrega a imagem da tela de opções
-        self.controle_image = pygame.image.load("assets/images/controle.png")  # carrega a imagem da tela de controle
-        self.som_image = pygame.image.load("assets/images/som.png")            # carrega a imagem da tela de som
+        self.menu_image = pygame.image.load("assets/images/telas/menu.png")          # carrega a imagem do menu
+        self.opções_image = pygame.image.load("assets/images/telas/opções.png")      # carrega a imagem da tela de opções
+        self.controle_image = pygame.image.load("assets/images/telas/controle.png")  # carrega a imagem da tela de controle
+        self.som_image = pygame.image.load("assets/images/telas/som.png")            # carrega a imagem da tela de som
 
         # retângulos dos botões do menu (posição e tamanho)
         self.rect_novo_jogo = pygame.Rect(550, 505, 181, 37)  # Área clicável de Novo Jogo
@@ -99,29 +100,6 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
 
         self.tempo_jogo = 0.0  # Cronômetro acumulado da partida em segundos
 
-        self.efeitos = {"penumbra": 0, "escudo": 0}  # tempo restante de cada efeito dos coletaveis que tem tempo limite
-
-    def resetar_efeitos(self):  # desliga todos os efeitos (respawn e reinício)
-        for nome in self.efeitos:
-            self.efeitos[nome] = 0
-
-    def atualizar_efeitos(self):  # diminui 1 quadro(segundo) de cada efeito ativo
-        for nome in self.efeitos:
-            if self.efeitos[nome] > 0:
-                self.efeitos[nome] -= 1
-
-    def desenhar_contornos(self, surface):  # efeito da penumbra: contorno do que é do outro mundo
-        for item in self.level.collectibles:
-            if not item.visible_in(self.current_world):
-                item.draw(surface, self.current_world, so_contorno=True)
-        for e in self.level.enemies:
-            if e.world is None or e.is_active(self.current_world):
-                continue  # rio e fosso valem nos dois mundos; o resto do mundo atual já é desenhado
-            if hasattr(e, "left_limit"):
-                tema.draw_enemy_outline(surface, e, self.current_world)
-            else:
-                tema.draw_hazard_outline(surface, e, self.current_world)
-
     def aplicar_audio(self):  # função definida fora e antes do while
         volume_efetivo = 0.0 if self.mudo else self.volume_atual  # Zera volume se mutado, senão usa volume_atual
         self.som_clique.set_volume(volume_efetivo)  # Atualiza volume do som de clique
@@ -136,7 +114,6 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
     def respawnar(self):  # Reposiciona jogador e câmera após perder vida ou reiniciar
         # leva o jogador de volta ao ponto de respawn, sem perder o progresso
         self.player.respawnar()                        # posição, velocidade de queda e invulnerabilidade
-        self.resetar_efeitos()                         # penumbra e escudo reiniciam ao renascer
         self.current_world = WORLD_LIGHT               # volta ao mundo da Luz
         self.animador.olhando_esquerda = False         # renasce olhando para a direita, no sentido da fase até então
         self.animador.ultimo_x = self.player.rect.x    # o teleporte não conta como "andou para a esquerda"
@@ -148,15 +125,30 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
         else:  # Se não restam vidas
             self.estado = "game_over"  # fim de jogo quando acabarem as vidas
 
+    def carregar_fase(self, numero_fase):  # Carrega uma fase específica e reseta estado local da fase
+        self.level = Level(numero_fase)                        # Carrega a nova fase
+        self.scoreboard.reset()                                # Zera o placar de coletáveis para a nova fase
+        self.player.respawn_point = self.level.player_spawn    # Atualiza o spawn para o início da nova fase
+        self.respawnar()                                       # Posiciona o jogador no início da nova fase
+
     def avancar_fase(self):  # Carrega a próxima fase quando o jogador entra no portal
         proximo_numero = self.level.level_number + 1  # Calcula o número da próxima fase
         if proximo_numero > ULTIMA_FASE:
             self.estado = "vitoria"
             return
-        self.level = Level(proximo_numero)            # Carrega a nova fase
-        self.scoreboard.reset()                       # Zera o placar de coletáveis para a nova fase
-        self.player.respawn_point = self.level.player_spawn  # Atualiza o spawn para o início da nova fase
-        self.respawnar()                              # Posiciona o jogador no início da nova fase
+
+        cena_por_fase = {  # Liga cada número de fase à chave da história correspondente
+            2: "fase_2",
+            3: "fase_3",
+            4: "fase_4",
+        }
+        cena_chave = cena_por_fase.get(proximo_numero)
+
+        if cena_chave and cena_chave in story.HISTORIAS.get(getattr(self, "idioma", "pt"), {}):
+            story.abrir_historia(self, cena_chave, proximo_estado="jogo", fase_alvo=proximo_numero)
+            return
+
+        self.carregar_fase(proximo_numero)  # Se não houver história para essa fase, carrega direto
 
     def reiniciar_partida(self, fase=None):  # Reinicia a fase atual (Game Over/Pausa) ou começa da Fase 1 (Novo Jogo)
         fase_alvo = fase if fase is not None else self.level.level_number  # Mantém a fase atual se nenhuma fase for passada
@@ -164,7 +156,7 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
         self.player.reiniciar_vidas()                        # Restaura as 3 vidas e zera os danos
         self.reiniciar_coletaveis()                          # Recoloca os coletáveis da fase e zera o placar
         self.player.respawn_point = self.level.player_spawn  # Define o spawn no início da fase alvo
-        if fase is not None : # Novo Jogo / jogar de novo: partida do zero
+        if fase is not None:  # Novo Jogo / jogar de novo: partida do zero
             self.tempo_jogo = 0.0  # cronometro agora acumula mesmo com game over e só reseta quando o player desiste
         self.respawnar()       # Coloca o jogador no início e centraliza a câmera
         self.estado = "jogo"   # Entra no estado de jogo ativo
@@ -175,6 +167,9 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
             if self.estado == "menu":  # Tela do menu principal
                 menu.tela_menu(self)  # Executa tela de menu
 
+            elif self.estado == "historia":  # Tela de história
+                story.tela_historia(self)  # Executa tela de história
+
             elif self.estado == "opções":  # Tela de opções
                 menu.tela_opcoes(self)  # Executa tela de opções
 
@@ -184,14 +179,17 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
             elif self.estado == "controle":  # Tela de controle
                 menu.tela_controle(self)  # Executa tela de controle
 
+            elif self.estado == "idioma":  # Tela de idioma
+                menu.tela_idioma(self)  # Executa tela de idioma
+
             elif self.estado == "game_over":  # Tela de game over
                 menu.tela_game_over(self)  # Executa tela de game over
 
+            elif self.estado == "vitoria":  # Tela de vitória feita pelo grupo
+                telas.tela_vitoria(self)  # Executa tela de vitória
+
             elif self.estado == "jogo":  # Gameplay principal
                 self.tela_jogo()  # Executa um quadro da fase
-
-            elif self.estado == "vitoria":
-                telas.tela_vitoria(self) # acabou o jogo.tela de vitória
 
     def tela_jogo(self):  # Atualiza eventos, lógica e desenho da fase
         # 1. Eventos: o que o jogador fez?
@@ -221,10 +219,10 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
             bind_pressionado(self.binds["pular"], keys, mouse),
         )
 
-        collect_touching(self.player.rect, self.level.collectibles, self.scoreboard, self.current_world)  # coleta itens que o jogador toca
+        collect_touching(self.player.rect, self.level.collectibles, self.scoreboard)  # coleta itens que o jogador toca
 
         if self.level.portal is not None:  # Verifica se a fase atual possui portal de saída
-            if self.level.portal.can_enter(self.player.rect, sum(1 for c in self.level.collectibles if c.required)):  # Se pegou tudo e encostou no portal
+            if self.level.portal.can_enter(self.player.rect, len(self.level.collectibles)):  # Se pegou tudo e encostou no portal
                 self.avancar_fase()  # Avança para a próxima fase
                 return  # Encerra o quadro atual para já desenhar a nova fase
 
@@ -232,7 +230,6 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
             enemy.update()                # inimigo dá um passo (espinho não faz nada)
 
         self.player.atualizar_invulnerabilidade()  # diminui 1 por quadro (60 = 1 segundo)
-        self.atualizar_efeitos()                   # diminui os timers de penumbra e escudo
 
         tocou = any(e.hits(self.player, self.current_world) for e in self.level.enemies)  # algo perigoso encostou
         if tocou and not self.player.invulneravel():  # encostou e já passou o tempo de espera
@@ -255,14 +252,11 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
         self.level.draw(self.mundo_surface, self.current_world, self.camera.x)  # fundo (segue a câmera) e plataformas
 
         if self.level.portal is not None:  # Verifica se a fase atual possui um portal de saída
-            portal_ativo = sum(1 for c in self.level.collectibles if c.required) == 0  # Fica True quando todos os coletáveis da fase já foram pegos
+            portal_ativo = len(self.level.collectibles) == 0  # Fica True quando todos os coletáveis da fase já foram pegos
             self.level.portal.draw(self.mundo_surface, ativo=portal_ativo)  # Desenha o portal (apagado se faltam itens, aceso se já liberou)
 
         for item in self.level.collectibles:  # desenha os coletáveis no mundo inteiro
-            item.draw(self.mundo_surface, self.current_world)  # Desenha o item na superfície do mundo
-
-        if self.efeitos["penumbra"] > 0:                        # penumbra ativa: mostra o contorno do outro mundo
-            self.desenhar_contornos(self.mundo_surface)
+            item.draw(self.mundo_surface)  # Desenha o item na superfície do mundo
 
         for enemy in self.level.enemies:                        # passa por cada inimigo e espinho
             enemy.draw(self.mundo_surface, self.current_world)  # desenha no mundo inteiro
@@ -273,6 +267,8 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
         # recorta só a parte que a câmera enxerga (um retângulo do tamanho da tela)
         area = pygame.Rect(int(self.camera.x), int(self.camera.y), SCREEN_WIDTH, SCREEN_HEIGHT)  # Define retângulo visível da câmera
         self.screen.blit(self.mundo_surface, (0, 0), area)  # cola esse recorte na tela, começando no canto (0, 0)
+
+        self.scoreboard.draw(self.screen, self.font, self.player.vidas, self.current_world)  # placar direto na tela, por isso fica parado (não anda com a câmera)
 
         self.scoreboard.draw(self.screen, self.font, self.player.vidas, self.current_world)  # mostra o placar junto as vidas em formato de coração
         
