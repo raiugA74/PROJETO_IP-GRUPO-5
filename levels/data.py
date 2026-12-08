@@ -78,10 +78,10 @@ def get_level_1():
         DarkCrystal(2698, 341),      # galho 2 da grande árvore
         DarkCrystal(2833, 166),      # copa final (y = 200 - 34)
 
-        # Pó de penumbra: só 1, no início, perto do guarda
-        PenumbraDust(560, 636),      # chão inicial, entre os espinhos, na patrulha do guarda
-        Shield(1055, 331),           # escudo raro no ramo elevado direito (topo y = 365)
-        ExtraLife(1978, 401),        # vida max rara no galho de descida da Luz (topo y = 435)
+        # Utilitários estratégicos:
+        PenumbraDust(560, 636),      # chão inicial, entre os espinhos, ajuda a enxergar a 1ª subida
+        ExtraLife(2315, 506),        # vida extra na chegada à base da Grande Árvore (recupera pós-rio)
+        Shield(2385, 506),           # escudo na borda da base da Grande Árvore (protege contra o guarda e espinhos da raiz)
     ]
 
     enemies = [
@@ -202,12 +202,12 @@ def get_level_2():
 
         # --- ATO 3: PONTE DO ANÃO E SUBIDA FINAL ---
         LightCrystal(2085, 356),       # degrau de entrada (Luz)
+        Shield(2225, 336),             # escudo na entrada da Ponte Grande (direto na rota antes do guarda da ponte)
         PenumbraDust(2368, 336),       # centro da ponte grande neutra
         DarkCrystal(2370, 145),        # cristal alto acima da plataforma suspensa (Sombra)
+        ExtraLife(2495, 336),          # vida extra após passar pelo guarda da Ponte Grande (antes da subida final)
         LightCrystal(2655, 251),       # degrau de conexão (Luz)
         DarkCrystal(2830, 161),        # santuário do portal (Sombra - y = 195 - 34)
-        ExtraLife(2470, 336),          # vida max rara na ponte grande (topo y = 370)
-        Shield(1700, 481),             # escudo raro na 3ª ponte inferior (topo y = 515)
     ]
 
     enemies = [
@@ -217,7 +217,6 @@ def get_level_2():
         Enemy(440, ground_y - ENEMY_SIZE, 420, 670, world=WORLD_SHADOW),  # patrulha a galeria toda na Sombra
 
         # --- ATO 2: FOSSO DE CRISTAIS MORTAL NOS DOIS MUNDOS (x = 830 até x = 1860) ---
-        # (antes era um rio subterrâneo; trocado por cristais pontudos, que combinam mais com a caverna)
         SpikePit(830, ground_y - 20, 1030, 20),
 
         Hazard(1250, 300 - 20, 30, 20, world=WORLD_LIGHT),              # espinho na ponta da 2ª passarela
@@ -347,11 +346,11 @@ def get_level_3():
         DarkCrystal(2670, 251),        # patamar alto antes do portal (Sombra)
         LightCrystal(2850, 171),       # cristal final no Santuário do Portal (Luz)
 
-        # --- Pó de penumbra: 2 nesta fase ---
-        PenumbraDust(1240, 636),       # chão entre os dois primeiros fossos (neutro)
-        PenumbraDust(1828, 481),       # topo do 2º pilar divisor (neutro)
-        Shield(2225, 366),             # escudo raro na entrada da Torre (topo y = 400)
-        ExtraLife(1240, 276),          # vida max rara no salto da Luz do Poço (topo y = 310)
+        # --- Utilitários estratégicos ---
+        PenumbraDust(1240, 636),       # chão entre os dois primeiros fossos (ajuda a ler a travessia do Poço)
+        ExtraLife(1828, 481),          # vida extra no topo do 2º pilar divisor (recuperação merecida pós-Poço)
+        PenumbraDust(2225, 366),       # pó de penumbra na entrada da Torre (mostra a bifurcação alta/baixa)
+        Shield(2640, 351),             # escudo na base da escalada final (3s protegem contra os 2 guardas finais)
     ]
 
     enemies = [
