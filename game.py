@@ -4,7 +4,8 @@ from constants import (
     SCREEN_WIDTH, SCREEN_HEIGHT, FPS, WINDOW_TITLE,
     WORLD_LIGHT, WORLD_SHADOW, BG_LIGHT, BG_SHADOW,
     PLAYER_LIGHT, PLAYER_SHADOW,
-    LEVEL_WIDTH, LEVEL_HEIGHT, ULTIMA_FASE
+    LEVEL_WIDTH, LEVEL_HEIGHT, ULTIMA_FASE,
+    MAX_VIDAS, PENUMBRA_DURATION, SHIELD_DURATION, PLAT_LIGHT, PLAT_SHADOW
 )
 from classes.player import Player                    # a classe do jogador
 from classes.scoreboard import Scoreboard            # a classe do placar
@@ -110,7 +111,19 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
             if self.efeitos[nome] > 0:
                 self.efeitos[nome] -= 1
 
+    def aplicar_efeito(self, item):  # ativa o efeito do item coletado
+        if item.type_name == "pó de penumbra":
+            self.efeitos["penumbra"] = PENUMBRA_DURATION  # 10 s vendo o outro mundo
+        elif item.type_name == "escudo":
+            self.efeitos["escudo"] = SHIELD_DURATION      # 3 s invulnerável
+        elif item.type_name == "vida max":
+            self.player.vidas = min(self.player.vidas + 1, MAX_VIDAS)  # +1 coração, até o máximo
+
     def desenhar_contornos(self, surface):  # efeito da penumbra: contorno do que é do outro mundo
+        for p in self.level.platforms:  # plataformas do outro mundo (só contorno)
+            if p.world is not None and p.world != self.current_world:
+                cor = PLAT_LIGHT if p.world == WORLD_LIGHT else PLAT_SHADOW
+                pygame.draw.rect(surface, cor, p.rect, 2, border_radius=4)
         for item in self.level.collectibles:
             if not item.visible_in(self.current_world):
                 item.draw(surface, self.current_world, so_contorno=True)
@@ -221,7 +234,9 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
             bind_pressionado(self.binds["pular"], keys, mouse),
         )
 
-        collect_touching(self.player.rect, self.level.collectibles, self.scoreboard, self.current_world)  # coleta itens que o jogador toca
+        coletados = collect_touching(self.player.rect, self.level.collectibles, self.scoreboard, self.current_world)  # coleta itens que o jogador toca
+        for item in coletados:  # aplica o efeito de cada item pego
+            self.aplicar_efeito(item)
 
         if self.level.portal is not None:  # Verifica se a fase atual possui portal de saída
             if self.level.portal.can_enter(self.player.rect, sum(1 for c in self.level.collectibles if c.required)):  # Se pegou tudo e encostou no portal
@@ -235,7 +250,7 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
         self.atualizar_efeitos()                   # diminui os timers de penumbra e escudo
 
         tocou = any(e.hits(self.player, self.current_world) for e in self.level.enemies)  # algo perigoso encostou
-        if tocou and not self.player.invulneravel():  # encostou e já passou o tempo de espera
+        if tocou and not self.player.invulneravel() and self.efeitos["escudo"] == 0:  # encostou, sem invulnerabilidade e sem escudo
             self.perder_vida()                      # perde 1 vida, renasce ou fim de jogo
 
         self.camera.update(self.player.rect)  # camera segue o jogador
@@ -258,8 +273,9 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
             portal_ativo = sum(1 for c in self.level.collectibles if c.required) == 0  # Fica True quando todos os coletáveis da fase já foram pegos
             self.level.portal.draw(self.mundo_surface, ativo=portal_ativo)  # Desenha o portal (apagado se faltam itens, aceso se já liberou)
 
-        for item in self.level.collectibles:  # desenha os coletáveis no mundo inteiro
-            item.draw(self.mundo_surface, self.current_world)  # Desenha o item na superfície do mundo
+        for item in self.level.collectibles:  # desenha só os itens do mundo atual
+            if item.visible_in(self.current_world):
+                item.draw(self.mundo_surface, self.current_world)
 
         if self.efeitos["penumbra"] > 0:                        # penumbra ativa: mostra o contorno do outro mundo
             self.desenhar_contornos(self.mundo_surface)
