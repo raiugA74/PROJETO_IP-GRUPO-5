@@ -3,10 +3,10 @@ import math
 import random
 import json
 import os
-import story
+from interface import story
 
 from constants import SCREEN_WIDTH, FPS  # Largura da tela e taxa de quadros por segundo
-from save_manager import salvar_jogo, carregar_jogo  # Funções de salvar e carregar progresso
+from interface.save_manager import salvar_jogo, carregar_jogo  # Funções de salvar e carregar progresso
 
 def desenhar_hover_menu(tela, lista_botoes, mouse_pos, particulas):  # Desenha efeitos de hover nos botões do menu
     tempo_ms = pygame.time.get_ticks()  # Tempo decorrido desde o início do pygame (em ms)

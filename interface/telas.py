@@ -3,7 +3,7 @@
 import pygame
 
 from constants import SCREEN_WIDTH, SCREEN_HEIGHT, FPS
-from save_manager import salvar_jogo
+from interface.save_manager import salvar_jogo
 
 def tela_vitoria(game):  #renderiza e controla a tela de fim de jogo
     for event in pygame.event.get():
