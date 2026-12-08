@@ -15,10 +15,10 @@ from levels.level import Level                       # a classe da fase
 from classes.sprite_sheet import PlayerAnimator      # animação do jogador
 from audio import AudioManager                       # sons do jogo
 from levels.level_art import tema                   # desenho dos contornos do outro mundo (quando coleta a penumbra)
-import menu  # Módulo das telas de menu, opções, som, controle e game over
-import telas # tela final de vitória
-from save_manager import salvar_jogo  # Função para salvar o progresso do jogo
-import story  # Módulo da tela de história e narrativa do jogo
+from interface import menu  # Módulo das telas de menu, opções, som, controle e game over
+from interface import telas # tela final de vitória
+from interface.save_manager import salvar_jogo  # Função para salvar o progresso do jogo
+from interface import story  # Módulo da tela de história e narrativa do jogo
 
 
 def bind_pressionado(bind, keys=None, mouse_pressed=None, evento=None):  # Verifica se uma ação (tecla/mouse) foi ativada

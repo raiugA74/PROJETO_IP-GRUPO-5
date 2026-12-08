@@ -1,7 +1,7 @@
 import pygame
 import os
 from constants import SCREEN_WIDTH, SCREEN_HEIGHT, FPS  # Dimensões da tela e FPS
-from idiomas import tr  # Função de tradução (pt / en)
+from interface.idiomas import tr  # Função de tradução (pt / en)
 
 HISTORIAS = {  # Textos das cenas de história por chave (ex: "intro", "fase_1", "fase_2", "fase_3", "fase_4")
     "pt": {
