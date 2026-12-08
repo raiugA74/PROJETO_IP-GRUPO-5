@@ -3,8 +3,10 @@ import math
 import random
 import json
 import os
+import story  # Módulo da tela de história e narrativa do jogo
+from idiomas import tr, salvar_idioma, _garantir_idioma  # Funções de tradução e idioma
 
-from constants import SCREEN_WIDTH, FPS  # Largura da tela e taxa de quadros por segundo
+from constants import SCREEN_WIDTH, SCREEN_HEIGHT, FPS  # Largura, altura da tela e taxa de quadros por segundo
 from save_manager import salvar_jogo, carregar_jogo  # Funções de salvar e carregar progresso
 
 def desenhar_hover_menu(tela, lista_botoes, mouse_pos, particulas):  # Desenha efeitos de hover nos botões do menu
@@ -57,7 +59,12 @@ def desenhar_hover_menu(tela, lista_botoes, mouse_pos, particulas):  # Desenha e
         particulas.clear()  # Limpa partículas restantes
 
 def tela_menu(game):  # Renderiza e controla a tela inicial do menu
-    game.screen.blit(game.menu_image, (0, 0))  # Desenha imagem de fundo do menu
+    _garantir_idioma(game)  # Garante que o idioma salvo seja carregado logo no menu
+    # Se tiver uma imagem do menu em inglês (ex: game.menu_image_en), troca automaticamente aqui
+    if game.idioma == "en" and hasattr(game, "menu_image_en") and game.menu_image_en is not None:
+        game.screen.blit(game.menu_image_en, (0, 0))  # Desenha fundo do menu em inglês
+    else:
+        game.screen.blit(game.menu_image, (0, 0))  # Desenha imagem de fundo do menu
     mouse_pos = pygame.mouse.get_pos()  # Pega posição atual do mouse
 
     # 1. Efeito visual enquanto segura o clique
@@ -87,7 +94,8 @@ def tela_menu(game):  # Renderiza e controla a tela inicial do menu
             pos = event.pos  # Posição do mouse ao soltar
             if game.botao_pressionado is not None and game.botao_pressionado.collidepoint(pos):  # Confirma que soltou no mesmo botão
                 if game.botao_pressionado == game.rect_novo_jogo:  # Botão "Novo Jogo"
-                    game.reiniciar_partida(fase=1)  # Começa sempre do zero na Fase 1
+                    game.reiniciar_partida(fase=1)  # Prepara a partida do zero na Fase 1
+                    story.abrir_historia(game, "intro", proximo_estado="jogo", fase_alvo=1)
                 elif game.botao_pressionado == game.rect_continuar:  # Botão "Continuar"
                     carregar_jogo(game)  # Carrega jogo salvo
                 elif game.botao_pressionado == game.rect_opcoes:  # Botão "Opções"
@@ -105,30 +113,33 @@ def tela_opcoes(game):  # Renderiza e controla a tela de opções
     game.screen.blit(game.opções_image, (0, 0))  # Desenha fundo da tela de opções
 
     font_titulo = pygame.font.SysFont("arial", 30)  # Fonte para títulos e itens do menu de opções
-    text_surface = font_titulo.render("Opções do Jogo", True, (255, 255, 255))  # Texto do título
-    text_som = font_titulo.render("som", True, (255, 255, 255))  # Texto da opção "som"
-    text_controle = font_titulo.render("controle", True, (255, 255, 255))  # Texto da opção "controle"
+    text_surface = font_titulo.render(tr(game, "opcoes_titulo"), True, (255, 255, 255))  # Texto do título
+    text_som = font_titulo.render(tr(game, "som"), True, (255, 255, 255))  # Texto da opção "som"
+    text_controle = font_titulo.render(tr(game, "controle"), True, (255, 255, 255))  # Texto da opção "controle"
+    text_idioma = font_titulo.render(tr(game, "idioma"), True, (255, 255, 255))  # Texto da opção "idioma"
 
     game.screen.blit(text_surface, (SCREEN_WIDTH // 2 - text_surface.get_width() // 2, 100))  # Centraliza título em X
     game.screen.blit(text_som, (SCREEN_WIDTH // 2 - text_som.get_width() // 2, 150))  # Centraliza opção "som"
     game.screen.blit(text_controle, (SCREEN_WIDTH // 2 - text_controle.get_width() // 2, 200))  # Centraliza opção "controle"
+    game.screen.blit(text_idioma, (SCREEN_WIDTH // 2 - text_idioma.get_width() // 2, 250))  # Centraliza opção "idioma"
 
-    rect_som = pygame.Rect(SCREEN_WIDTH // 2 - 40, 155, 80, 30)  # Área clicável de "som"
-    rect_controle = pygame.Rect(SCREEN_WIDTH // 2 - 50, 205, 100, 30)  # Área clicável de "controle"
+    rect_som = text_som.get_rect(center=(SCREEN_WIDTH // 2, 150 + text_som.get_height() // 2)).inflate(20, 6)  # Área clicável de "som"
+    rect_controle = text_controle.get_rect(center=(SCREEN_WIDTH // 2, 200 + text_controle.get_height() // 2)).inflate(20, 6)  # Área clicável de "controle"
+    rect_idioma = text_idioma.get_rect(center=(SCREEN_WIDTH // 2, 250 + text_idioma.get_height() // 2)).inflate(20, 6)  # Área clicável de "idioma"
 
-    botoes_opcoes = [rect_som, rect_controle]  # Lista base de botões da tela
+    botoes_opcoes = [rect_som, rect_controle, rect_idioma]  # Lista base de botões da tela
     rect_menu = None  # Área de voltar ao menu (só existe se veio do jogo)
     rect_reiniciar = None  # Área de reiniciar (só existe se veio do jogo)
 
     if game.estado_anterior == "jogo":  # Mostra opções extras quando aberto durante uma partida
-        text_menu = font_titulo.render("menu", True, (255, 255, 255))  # Texto "menu"
-        game.screen.blit(text_menu, (SCREEN_WIDTH // 2 - text_menu.get_width() // 2, 250))  # Desenha "menu" centralizado
-        rect_menu = pygame.Rect(SCREEN_WIDTH // 2 - 40, 255, 80, 30)  # Área clicável de "menu"
+        text_menu = font_titulo.render(tr(game, "menu"), True, (255, 255, 255))  # Texto "menu"
+        game.screen.blit(text_menu, (SCREEN_WIDTH // 2 - text_menu.get_width() // 2, 300))  # Desenha "menu" centralizado abaixo de idioma
+        rect_menu = text_menu.get_rect(center=(SCREEN_WIDTH // 2, 300 + text_menu.get_height() // 2)).inflate(20, 6)  # Área clicável de "menu"
         botoes_opcoes.append(rect_menu)  # Adiciona botão "menu" à lista
 
-        text_reiniciar = font_titulo.render("reiniciar", True, (255, 255, 255))  # Texto "reiniciar"
-        game.screen.blit(text_reiniciar, (SCREEN_WIDTH // 2 - text_reiniciar.get_width() // 2, 300))  # Desenha "reiniciar" centralizado
-        rect_reiniciar = pygame.Rect(SCREEN_WIDTH // 2 - 60, 305, 120, 30)  # Área clicável de "reiniciar"
+        text_reiniciar = font_titulo.render(tr(game, "reiniciar"), True, (255, 255, 255))  # Texto "reiniciar"
+        game.screen.blit(text_reiniciar, (SCREEN_WIDTH // 2 - text_reiniciar.get_width() // 2, 350))  # Desenha "reiniciar" centralizado
+        rect_reiniciar = text_reiniciar.get_rect(center=(SCREEN_WIDTH // 2, 350 + text_reiniciar.get_height() // 2)).inflate(20, 6)  # Área clicável de "reiniciar"
         botoes_opcoes.append(rect_reiniciar)  # Adiciona botão "reiniciar" à lista
 
     if game.botao_pressionado is not None and pygame.mouse.get_pressed()[0]:  # Efeito visual enquanto segura clique
@@ -159,6 +170,8 @@ def tela_opcoes(game):  # Renderiza e controla a tela de opções
                 elif game.botao_pressionado == rect_controle:  # Abre tela de controle
                     game.aguardando_tecla = None  # Limpa estado antigo de espera de tecla
                     game.estado = "controle"  # Muda estado para "controle"
+                elif game.botao_pressionado == rect_idioma:  # Abre tela de idioma
+                    game.estado = "idioma"  # Muda estado para "idioma"
                 elif rect_menu is not None and game.botao_pressionado == rect_menu:  # Salva e volta ao menu
                     salvar_jogo(game)  # Salva progresso atual
                     game.estado = "menu"  # Vai para o menu principal
@@ -171,14 +184,17 @@ def tela_opcoes(game):  # Renderiza e controla a tela de opções
 
 def tela_som(game):  # Renderiza e controla configurações de áudio
     mouse_pos = pygame.mouse.get_pos()  # Posição atual do mouse
-    game.screen.fill((0, 0, 0))  # Preenche fundo com preto
+    if hasattr(game, "som_image") and game.som_image is not None:  # Se há imagem de fundo da tela de som
+        game.screen.blit(game.som_image, (0, 0))  # Desenha a imagem de fundo da pasta de imagens
+    else:  # Caso contrário, usa fundo preto de segurança
+        game.screen.fill((0, 0, 0))  # Preenche fundo com preto
 
     font_titulo = pygame.font.SysFont("arial", 30)  # Fonte do título
-    text_som = font_titulo.render("Som", True, (255, 255, 255))  # Renderiza título "Som"
+    text_som = font_titulo.render(tr(game, "som_titulo"), True, (255, 255, 255))  # Renderiza título "Som"
     game.screen.blit(text_som, (SCREEN_WIDTH // 2 - text_som.get_width() // 2, 100))  # Centraliza título
 
     # 1. Botão de Mudo (mostra OFF quando normal, ON quando mutado)
-    texto_mudo = "Mudo: ON" if game.mudo else "Mudo: OFF"  # Define rótulo do mudo
+    texto_mudo = tr(game, "mudo_on") if game.mudo else tr(game, "mudo_off")  # Define rótulo do mudo
     mudo_surface = game.font.render(texto_mudo, True, (255, 255, 255))  # Renderiza texto do mudo
     rect_mudo = mudo_surface.get_rect(center=(SCREEN_WIDTH // 2, 170))  # Cria retângulo centralizado
     rect_mudo.inflate_ip(20, 10)  # Aumenta área clicável do botão
@@ -217,6 +233,9 @@ def tela_som(game):  # Renderiza e controla configurações de áudio
         game.volume_atual = max(0.0, min(1.0, round(rel_x, 1)))  # Limita e arredonda para 1 casa decimal
         game.mudo = False  # Desativa mudo ao ajustar volume
         game.aplicar_audio()  # Aplica novo volume no jogo
+
+    dica = game.font.render(tr(game, "dica_som"), True, (185, 185, 185))  # Texto explicativo para sair da tela de som
+    game.screen.blit(dica, (SCREEN_WIDTH // 2 - dica.get_width() // 2, barra_y + 70))  # Centraliza dica abaixo do valor do volume
 
     for event in pygame.event.get():  # Lê eventos
         if event.type == pygame.QUIT:  # Fechar janela
@@ -285,17 +304,18 @@ def _garantir_binds_controle(game):  # Garante que todas as ações tenham bind 
     if not hasattr(game, "acao_bindando"):  # Garante existência do atributo de rebind
         game.acao_bindando = None  # Nenhuma ação aguardando tecla no início
 
-def _formatar_bind(bind):  # Converte um bind (tipo, código) em texto legível
+def _formatar_bind(bind, game=None):  # Converte um bind (tipo, código) em texto legível
     tipo, codigo = bind  # Separa tipo e código
     if tipo == "mouse":  # Se for botão de mouse
         nomes_mouse = {  # Nomes amigáveis para botões do mouse
-            1: "MOUSE ESQ",  # Botão esquerdo
-            2: "SCROLL",  # Botão do scroll
-            3: "MOUSE DIR",  # Botão direito
-            4: "MOUSE LATERAL 1 (BTN 4)",  # Botão lateral 1
-            5: "MOUSE LATERAL 2 (BTN 5)",  # Botão lateral 2
+            1: tr(game, "mouse_esq") if game else "MOUSE ESQ",  # Botão esquerdo
+            2: tr(game, "scroll") if game else "SCROLL",  # Botão do scroll
+            3: tr(game, "mouse_dir") if game else "MOUSE DIR",  # Botão direito
+            4: tr(game, "mouse_lat1") if game else "MOUSE LATERAL 1 (BTN 4)",  # Botão lateral 1
+            5: tr(game, "mouse_lat2") if game else "MOUSE LATERAL 2 (BTN 5)",  # Botão lateral 2
         }
-        return nomes_mouse.get(codigo, f"MOUSE BTN {codigo}")  # Retorna nome ou fallback genérico
+        prefixo = tr(game, "mouse_btn") if game else "MOUSE BTN"
+        return nomes_mouse.get(codigo, f"{prefixo} {codigo}")  # Retorna nome ou fallback genérico
     return pygame.key.name(codigo).upper()  # Retorna nome da tecla em maiúsculo
 
 def tela_controle(game):  # Renderiza e controla a tela de configuração de teclas/botões
@@ -308,14 +328,14 @@ def tela_controle(game):  # Renderiza e controla a tela de configuração de tec
         game.screen.fill((15, 15, 20))  # Preenche fundo escuro padrão
 
     font_titulo = pygame.font.SysFont("arial", 30)  # Fonte do título
-    titulo = font_titulo.render("Controle", True, (255, 255, 255))  # Renderiza título "Controle"
+    titulo = font_titulo.render(tr(game, "controle_titulo"), True, (255, 255, 255))  # Renderiza título "Controle"
     game.screen.blit(titulo, (SCREEN_WIDTH // 2 - titulo.get_width() // 2, 70))  # Centraliza título
 
     acoes = [  # Lista de ações configuráveis: (chave_interna, texto_exibido)
-        ("tras", "Andar para trás"),  # Ação de recuar
-        ("frente", "Andar para frente"),  # Ação de avançar
-        ("pular", "Pular"),  # Ação de pulo
-        ("tema", "Alternar tema (Claro/Escuro)"),  # Ação de trocar tema visual
+        ("tras", tr(game, "acao_tras")),  # Ação de recuar
+        ("frente", tr(game, "acao_frente")),  # Ação de avançar
+        ("pular", tr(game, "acao_pular")),  # Ação de pulo
+        ("tema", tr(game, "acao_tema")),  # Ação de trocar tema visual
     ]
 
     botoes_escolher = {}  # Dicionário que guarda o rect do botão "Escolher" de cada ação
@@ -329,11 +349,11 @@ def tela_controle(game):  # Renderiza e controla a tela de configuração de tec
         game.screen.blit(texto_acao, (SCREEN_WIDTH // 2 - 220, y))  # Desenha nome da ação à esquerda do centro
 
         if game.acao_bindando == chave:  # Se esta ação está esperando nova tecla/botão
-            rotulo_botao = "Aperte uma tecla ou botão do mouse..."  # Instrução ativa
+            rotulo_botao = tr(game, "aguardando_bind")  # Instrução ativa
             cor_borda = (255, 220, 90)  # Borda amarela de destaque
         else:  # Estado normal exibindo bind atual
-            nome_bind = _formatar_bind(game.binds[chave])  # Formata tecla/botão atual
-            rotulo_botao = f"[{nome_bind}]  Escolher"  # Texto do botão
+            nome_bind = _formatar_bind(game.binds[chave], game)  # Formata tecla/botão atual
+            rotulo_botao = f"[{nome_bind}]  {tr(game, 'escolher')}"  # Texto do botão
             cor_borda = (220, 220, 220)  # Borda cinza-claro padrão
 
         texto_btn = game.font.render(rotulo_botao, True, (255, 255, 255))  # Renderiza texto do botão
@@ -346,7 +366,7 @@ def tela_controle(game):  # Renderiza e controla a tela de configuração de tec
 
         game.screen.blit(texto_btn, texto_btn.get_rect(center=rect_btn.center))  # Desenha texto centralizado no botão
 
-    dica = game.font.render("Clique em 'Escolher' e aperte a tecla ou botão lateral   |   ESC: voltar", True, (185, 185, 185))  # Texto de ajuda na base
+    dica = game.font.render(tr(game, "dica_controle"), True, (185, 185, 185))  # Texto de ajuda na base
     game.screen.blit(dica, (SCREEN_WIDTH // 2 - dica.get_width() // 2, y_inicial + len(acoes) * espacamento + 20))  # Centraliza dica na tela
 
     for event in pygame.event.get():  # Processa eventos
@@ -385,12 +405,63 @@ def tela_controle(game):  # Renderiza e controla a tela de configuração de tec
 
     pygame.display.flip()  # Atualiza tela
 
+def tela_idioma(game):  # Renderiza e controla a tela de seleção de idioma (Português / Inglês)
+    _garantir_idioma(game)  # Garante idioma inicializado
+    mouse_pos = pygame.mouse.get_pos()  # Posição atual do mouse
+    game.screen.fill((0, 0, 0))  # Preenche fundo com preto
+
+    font_titulo = pygame.font.SysFont("arial", 30)  # Fonte do título
+    titulo = font_titulo.render(tr(game, "idioma_titulo"), True, (255, 255, 255))  # Renderiza título da tela
+    game.screen.blit(titulo, (SCREEN_WIDTH // 2 - titulo.get_width() // 2, 100))  # Centraliza título
+
+    opcoes_idioma = [  # Lista de idiomas disponíveis: (código, rótulo)
+        ("pt", "Português"),
+        ("en", "English"),
+    ]
+
+    botoes_idioma = {}  # Guarda retângulos clicáveis de cada idioma
+    for i, (codigo, nome_idioma) in enumerate(opcoes_idioma):  # Percorre os dois idiomas
+        y = 180 + i * 65  # Posição vertical de cada opção
+        ativo = (game.idioma == codigo)  # Verifica se este idioma é o ativo no momento
+        rotulo = f"> {nome_idioma} <" if ativo else nome_idioma  # Destaca idioma selecionado com setas
+        cor_texto = (255, 230, 120) if ativo else (255, 255, 255)  # Dourado para ativo, branco para inativo
+
+        surf_idioma = font_titulo.render(rotulo, True, cor_texto)  # Renderiza texto do botão
+        rect_idioma = surf_idioma.get_rect(center=(SCREEN_WIDTH // 2, y))  # Centraliza retângulo na tela
+        rect_idioma.inflate_ip(30, 12)  # Expande área clicável
+        botoes_idioma[codigo] = rect_idioma  # Armazena retângulo do botão
+
+        if rect_idioma.collidepoint(mouse_pos) or ativo:  # Desenha borda no hover ou no idioma ativo
+            cor_borda = (255, 230, 120) if ativo else (220, 220, 220)  # Cor da borda
+            pygame.draw.rect(game.screen, cor_borda, rect_idioma, 2)  # Desenha contorno
+
+        game.screen.blit(surf_idioma, surf_idioma.get_rect(center=rect_idioma.center))  # Desenha texto centralizado
+
+    dica = game.font.render(tr(game, "dica_idioma"), True, (185, 185, 185))  # Texto de ajuda na base
+    game.screen.blit(dica, (SCREEN_WIDTH // 2 - dica.get_width() // 2, 330))  # Centraliza dica
+
+    for event in pygame.event.get():  # Processa eventos
+        if event.type == pygame.QUIT:  # Fechar janela
+            game.running = False  # Encerra jogo
+        elif event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:  # ESC volta para opções
+            game.som_clique.play()  # Toca som
+            game.estado = "opções"  # Retorna para tela de opções
+        elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:  # Clique esquerdo no idioma
+            for codigo, rect_idioma in botoes_idioma.items():  # Verifica qual idioma foi clicado
+                if rect_idioma.collidepoint(event.pos):  # Se clicou no botão
+                    game.idioma = codigo  # Altera idioma do jogo ("pt" ou "en")
+                    salvar_idioma(game)  # Salva escolha em save/idioma.json
+                    game.som_clique.play()  # Toca som de clique
+                    break  # Sai do loop
+
+    pygame.display.flip()  # Atualiza tela
+
 # para tela de game over com opções de continuar ou voltar ao menu
 def tela_game_over(game):  # Renderiza e controla a tela de Game Over
     game.screen.fill((0, 0, 0))  # Fundo preto
-    font_titulo = pygame.font.SysFont("arial", 30)  # Fonte do título
-    t1 = font_titulo.render("Game Over", True, (255, 255, 255))  # Texto principal "Game Over"
-    t2 = game.font.render("ENTER: tentar de novo   |   ESC: menu", True, (200, 200, 200))  # Instruções de teclas
+    font_titulo = pygame.font.SysFont("palatinolinotype", 30)  # Fonte do título
+    t1 = font_titulo.render("Fim de Jogo", True, (255, 255, 255))  # Texto principal "Game Over"
+    t2 = game.font.render("ENTER: Tentar de novo   |   ESC: Menu", True, (200, 200, 200))  # Instruções de teclas
     game.screen.blit(t1, (SCREEN_WIDTH // 2 - t1.get_width() // 2, 250))  # Centraliza "Game Over"
     game.screen.blit(t2, (SCREEN_WIDTH // 2 - t2.get_width() // 2, 310))  # Centraliza instruções
 

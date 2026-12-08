@@ -3,7 +3,7 @@ from levels.level_art import tema  # visual da fase (imagens de fundo e platafor
 
 TEMA_DA_FASE = {
     1: "floresta",
-    2: "masmorra",  # tema já pronto em levels/level_art.py para testar a transição
+    2: "caverna",   # Caverna dos Anões
     3: "masmorra",  # ADIÇÃO: associa a Fase 3 ao tema visual da Masmorra (fundo, tochas e tiles)
 }
 
@@ -34,6 +34,7 @@ class Level:
         self.platforms = data["platforms"]
         self.collectibles = data["collectibles"]
         self.enemies = data["enemies"]
+        tema.numerar_inimigos(self.enemies)  # cada inimigo ganha um visual diferente (monstros da masmorra)
         self.portal = data.get("portal")
         self.totais = contar_por_tipo(self.collectibles)  # quantos existem de cada tipo nesta fase (para a fração do HUD)
 

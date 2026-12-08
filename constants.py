@@ -54,6 +54,7 @@ LIGHT_CRYSTAL_COLOR = (0, 190, 255)
 DARK_CRYSTAL_COLOR = (210, 50, 190)
 PENUMBRA_DUST_COLOR = (140, 220, 120)
 COLLECTIBLE_OUTLINE_COLOR = (0, 0, 0)   # contorno para aparecer nos dois mundos
+<<<<<<< HEAD
 # HUD (placar, vidas e tempo)
 # Nomes exibidos dos ingredientes. As chaves são os type_name das classes (não mudar).
 # Trocar só os textos da direita quando os nomes da história forem definidos.
@@ -64,3 +65,13 @@ NOMES_INGREDIENTES = {
 }
 TEXTO_LUZ = (255, 255, 255)     
 TEXTO_SOMBRA = (255, 255, 255)
+=======
+
+ULTIMA_FASE = 3   # última fase do jogo: passar do portal dela leva à vitória
+
+MAX_VIDAS = 3                          # teto de vidas
+PENUMBRA_DURATION = 10 * FPS           # duração da penumbra (10 s)
+SHIELD_DURATION = 3 * FPS              # duração do escudo (3 s)
+EXTRA_LIFE_COLOR = (255, 90, 120)      # cor provisória da vida extra
+SHIELD_COLOR = (90, 170, 255)          # cor provisória do escudo
+>>>>>>> main

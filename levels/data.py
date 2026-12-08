@@ -135,7 +135,7 @@ def get_level_2():
         Platform(0, ground_y, LEVEL_WIDTH, ground_height, world=None),
 
         # =====================================================================
-        # ATO 1: CHAMINÉ DA MINA E GALERIA FECHADA SUBTERRÂNEA
+        # ATO 1: CHAMINÉ DA MINA E GALERIA SUBTERRÂNEA LIMPA (SEM PLATAFORMA NO MEIO)
         # =====================================================================
         # Paredão neutro que bloqueia a passagem pelo chão (obriga a escalar à esquerda)
         Platform(330, 340, 85, 320, world=None),
@@ -145,9 +145,9 @@ def get_level_2():
         Platform(35, 455, 115, 28, world=WORLD_SHADOW),    # 2º degrau (Sombra)
         Platform(185, 355, 120, 28, world=WORLD_LIGHT),    # 3º degrau (Luz - alcança y = 340)
 
-        # Galeria fechada logo após o paredão:
-        Platform(415, 450, 260, 28, world=WORLD_SHADOW),   # Teto da galeria (só existe na Sombra!)
-        Platform(500, 555, 90, 28, world=None),            # Plataforma suspensa central (permite alcançar o teto y = 450)
+        # Galeria logo após o paredão (plataforma central removida; subida em 2 degraus alternados):
+        Platform(420, 535, 115, 28, world=WORLD_LIGHT),    # 1º degrau da galeria (Luz)
+        Platform(545, 440, 130, 28, world=WORLD_SHADOW),   # 2º degrau alto da galeria (Sombra)
         Platform(675, 480, 155, 180, world=None),          # Parede leste da galeria (neutro nos dois mundos)
 
         # =====================================================================
@@ -163,7 +163,6 @@ def get_level_2():
         Platform(1020, 505, 180, 28, world=WORLD_SHADOW),  # 1ª ponte inferior (Sombra)
         Platform(1290, 465, 200, 28, world=WORLD_SHADOW),  # 2ª ponte inferior (Sombra - com guarda)
         Platform(1560, 515, 180, 28, world=WORLD_SHADOW),  # 3ª ponte inferior (Sombra)
-        
 
         # Pilar neutro de chegada após o rio subterrâneo (y = 430)
         Platform(1860, 430, 130, 230, world=None),
@@ -187,10 +186,10 @@ def get_level_2():
     collectibles = [
         # x = esquerda da plataforma + metade da largura - 12 | y = topo da plataforma - 34
 
-        # --- ATO 1: POÇO E GALERIA FECHADA ---
+        # --- ATO 1: POÇO E GALERIA ---
         DarkCrystal(78, 421),          # 2º degrau da chaminé (Sombra)
-        LightCrystal(210, 521),        # 1º degrau da chaminé (Luz)
-        DarkCrystal(533, 416),         # em cima do teto da galeria (Sombra)
+        LightCrystal(533, 626),        # chão da galeria (Luz)
+        DarkCrystal(598, 406),         # degrau alto da galeria (Sombra)
 
         # --- ATO 2: RIO SUBTERRÂNEO EM DOIS ANDARES ---
         LightCrystal(1205, 266),       # 2ª passarela superior (Luz)
@@ -218,7 +217,7 @@ def get_level_2():
         SpikePit(830, ground_y - 20, 1030, 20),
 
         Hazard(1250, 300 - 20, 30, 20, world=WORLD_LIGHT),              # espinho na ponta da 2ª passarela
-        Hazard(1710, 330 - 20, 30, 20, world=WORLD_LIGHT),   # espinho que obriga a pular antes de sair da passarela
+        Hazard(1710, 330 - 20, 30, 20, world=WORLD_LIGHT),              # espinho que obriga a pular antes de sair da passarela
         Enemy(1310, 465 - ENEMY_SIZE, 1295, 1475, world=WORLD_SHADOW),  # guarda na 2ª ponte inferior
         Enemy(1120, 505 - ENEMY_SIZE, 1085, 1195, world=WORLD_SHADOW, speed=1),  # guarda da 1ª ponte inferior
         Enemy(1660, 515 - ENEMY_SIZE, 1625, 1735, world=WORLD_SHADOW, speed=1),  # guarda da 3ª ponte inferior
@@ -232,7 +231,6 @@ def get_level_2():
         # Patrulhas no fundo da caverna (caso o jogador caia das plataformas)
         Enemy(2150, ground_y - ENEMY_SIZE, 2010, 2500, world=WORLD_SHADOW),
         Enemy(2620, ground_y - ENEMY_SIZE, 2480, 2960, world=WORLD_LIGHT),
-        
 
         # Guarda da Ponte Grande (futuro Anão Rabugento! Patrulha entre 2220 e 2535 na Luz)
         Enemy(2230, 370 - ENEMY_SIZE, 2220, 2535, world=WORLD_LIGHT),
@@ -252,10 +250,10 @@ def get_level_2():
 
 
 # =============================================================================
-# NOVA FUNÇÃO DA FASE 3 (MASMORRA) BASEADA NO ESBOÇO DE 3 SETORES
+# FASE 3 (MASMORRA) — MODO DIFÍCIL: PLATAFORMAS ESTREITAS, ESPINHOS AÉREOS E GUARDAS VELOZES
 # =============================================================================
 def get_level_3():
-    """Fase 3: Masmorra — dividida em Galeria dos Ecos, Poço de Cristal e Torre Sepultada."""
+    """Fase 3: Masmorra — desafio máximo com plataformas estreitas, troca rápida e guardas velozes."""
     ground_height = 60
     ground_y = SCREEN_HEIGHT - ground_height  # y = 660 (altura padrão do piso da fase)
 
@@ -263,126 +261,137 @@ def get_level_3():
     player_spawn = (80, ground_y - PLAYER_SIZE)
 
     platforms = [
-        # --- PISO DA MASMORRA E PILARES NEUTROS DE APOIO (world=None: visíveis nos dois mundos) ---
+        # --- PISO DA MASMORRA E 2 PILARES DIVISORES ALTOS (world=None) ---
         Platform(0, ground_y, LEVEL_WIDTH, ground_height, world=None),
-        Platform(530, 545, 70, 115, world=None),           # Pilar baixo: permite subir de volta se cair na Galeria
-        Platform(950, 545, 70, 115, world=None),           # Pilar divisor: marca a entrada do Poço de Cristal
-        Platform(1780, 545, 75, 115, world=None),          # Pilar divisor: marca a saída do Poço de Cristal
-        Platform(2470, 545, 75, 115, world=None),          # Pilar final: permite retornar ao Reencontro da Torre
+        Platform(975, 515, 65, 145, world=None),           # Pilar alto 1: separa a Galeria do Poço de Cristal
+        Platform(1805, 515, 70, 145, world=None),          # Pilar alto 2: separa o Poço da Torre Sepultada
 
         # =====================================================================
-        # ATO I: GALERIA DOS ECOS (x = 0 até 980) — Entrada e 1ª Bifurcação
+        # ATO I: GALERIA DOS ECOS (x = 0 até 975) — Plataformas mais estreitas (95px)
         # =====================================================================
-        Platform(165, 565, 115, 28, world=WORLD_LIGHT),    # 1º degrau de entrada (só existe na Luz)
-        Platform(310, 480, 120, 28, world=WORLD_SHADOW),   # 2º degrau de entrada (só existe na Sombra)
-        Platform(475, 415, 125, 28, world=None),           # Plataforma neutra onde o jogador escolhe Rota Alta ou Baixa
+        Platform(155, 560, 95, 28, world=WORLD_LIGHT),     # 1º degrau (Luz)
+        Platform(310, 470, 95, 28, world=WORLD_SHADOW),    # 2º degrau (Sombra)
+        Platform(465, 395, 100, 28, world=WORLD_LIGHT),    # 3º degrau de bifurcação (só na Luz)
 
-        # Rota Alta (caminho superior da Galeria dos Ecos)
-        Platform(645, 340, 130, 28, world=WORLD_LIGHT),    # Passarela superior (Luz)
-        Platform(815, 395, 120, 28, world=WORLD_SHADOW),   # Descida para reagrupar na entrada do Ato II (Sombra)
+        # Rota Alta (Sombra -> Luz, espaçada e estreita)
+        Platform(620, 305, 95, 28, world=WORLD_SHADOW),    # Passarela superior (Sombra)
+        Platform(775, 365, 95, 28, world=WORLD_LIGHT),     # Saída superior (Luz)
 
-        # Rota Baixa (caminho inferior alternativo da Galeria dos Ecos)
-        Platform(645, 495, 125, 28, world=WORLD_SHADOW),   # Passarela inferior (Sombra)
-        Platform(815, 470, 125, 28, world=WORLD_LIGHT),    # Saída inferior (Luz)
-
-        # =====================================================================
-        # ATO II: POÇO DE CRISTAL (x = 980 até 2150) — Desvio Superior e Rota Baixa
-        # =====================================================================
-        Platform(985, 415, 125, 28, world=None),           # Plataforma neutra de entrada do Poço de Cristal
-
-        # Desvio Superior / Cristais (rota alta com cristais extras sobre os fossos)
-        Platform(1135, 330, 120, 28, world=WORLD_LIGHT),   # Subida do desvio (Luz)
-        Platform(1300, 275, 125, 28, world=WORLD_SHADOW),  # Platô mais alto do desvio (Sombra)
-        Platform(1470, 315, 125, 28, world=WORLD_LIGHT),   # Travessia superior (Luz)
-        Platform(1645, 385, 125, 28, world=None),          # Plataforma neutra intermediária para trocar de rota
-        Platform(1815, 320, 120, 28, world=WORLD_LIGHT),   # Salto alto após o pilar divisor (Luz)
-        Platform(1975, 275, 125, 28, world=WORLD_SHADOW),  # Crista elevada antes da Torre Sepultada (Sombra)
-
-        # Rota Baixa Paralela (passagem inferior logo acima dos fossos de cristais)
-        Platform(1135, 485, 125, 28, world=WORLD_SHADOW),  # Calha baixa 1 (Sombra)
-        Platform(1300, 455, 125, 28, world=WORLD_LIGHT),   # Calha baixa 2 (Luz)
-        Platform(1470, 475, 125, 28, world=WORLD_SHADOW),  # Calha baixa 3 (Sombra)
+        # Rota Baixa (Sombra -> Luz, bem separada da Rota Alta e do pilar)
+        Platform(665, 505, 95, 28, world=WORLD_SHADOW),    # Passarela inferior (Sombra)
+        Platform(825, 495, 95, 28, world=WORLD_LIGHT),     # Saída inferior (Luz)
 
         # =====================================================================
-        # ATO III: TORRE SEPULTADA (x = 2150 até 3000) — Reencontro e Escalada ao Portal
+        # ATO II: POÇO DE CRISTAL (x = 1040 até 2140) — Saltos longos com espinhos aéreos
         # =====================================================================
-        Platform(2145, 405, 125, 28, world=None),          # Plataforma neutra de entrada da Torre Sepultada
+        Platform(1055, 405, 95, 28, world=WORLD_SHADOW),   # Entrada do Poço (só na Sombra)
 
-        # Ramo Superior da Torre
-        Platform(2310, 335, 120, 28, world=WORLD_LIGHT),   # Degrau superior 1 (Luz)
-        Platform(2475, 295, 125, 28, world=WORLD_SHADOW),  # Degrau superior 2 (Sombra)
-        Platform(2645, 335, 125, 28, world=WORLD_LIGHT),   # Ponte pré-escalada (Luz)
+        # Desvio Superior / Cristais (Luz -> Sombra -> Luz -> Sombra -> Luz -> Sombra)
+        Platform(1205, 310, 95, 28, world=WORLD_LIGHT),    # Subida do desvio (Luz)
+        Platform(1365, 255, 95, 28, world=WORLD_SHADOW),   # Platô alto do desvio (Sombra)
+        Platform(1530, 310, 95, 28, world=WORLD_LIGHT),    # Travessia superior (Luz)
+        Platform(1685, 395, 90, 28, world=WORLD_SHADOW),   # Ponte estreita antes do 2º pilar (Sombra)
+        Platform(1885, 310, 95, 28, world=WORLD_LIGHT),    # Salto alto após o pilar divisor (Luz)
+        Platform(2040, 260, 95, 28, world=WORLD_SHADOW),   # Crista antes da Torre Sepultada (Sombra)
 
-        # Ramo Inferior (ponto de Reencontro das duas rotas)
-        Platform(2310, 480, 125, 28, world=WORLD_SHADOW),  # Passagem baixa (Sombra)
-        Platform(2475, 445, 130, 28, world=WORLD_LIGHT),   # Ponto de Reencontro (Luz)
-        Platform(2645, 470, 125, 28, world=WORLD_LIGHT),   # Base direita da torre (Luz)
+        # Rota Baixa Paralela sobre os fossos de cristais (Luz -> Sombra -> Luz)
+        Platform(1225, 505, 95, 28, world=WORLD_LIGHT),    # Calha baixa 1 (Luz)
+        Platform(1390, 465, 95, 28, world=WORLD_SHADOW),   # Calha baixa 2 (Sombra)
+        Platform(1555, 500, 95, 28, world=WORLD_LIGHT),    # Calha baixa 3 (Luz)
 
-        # Escalada Final em zigue-zague até o Portal no topo direito
-        Platform(2790, 385, 115, 28, world=WORLD_SHADOW),  # 1º patamar de escalada (Sombra)
-        Platform(2730, 290, 115, 28, world=WORLD_SHADOW),  # 2º patamar de escalada à esquerda (Sombra)
-        Platform(2825, 205, 155, 32, world=None),          # Santuário Neutro Final onde fica o Portal (y = 205)
+        # =====================================================================
+        # ATO III: TORRE SEPULTADA (x = 2180 até 3000) — Escalada final dupla com guardas
+        # =====================================================================
+        Platform(2190, 400, 95, 28, world=WORLD_LIGHT),    # Entrada da Torre (só na Luz)
+
+        # Ramo Superior da Torre (Sombra -> Luz)
+        Platform(2345, 320, 95, 28, world=WORLD_SHADOW),   # Degrau superior 1 (Sombra)
+        Platform(2505, 280, 95, 28, world=WORLD_LIGHT),    # Degrau superior 2 (Luz)
+
+        # Ramo Inferior / Reencontro (Sombra -> Luz)
+        Platform(2365, 500, 95, 28, world=WORLD_SHADOW),   # Passagem baixa (Sombra)
+        Platform(2525, 455, 100, 28, world=WORLD_LIGHT),   # Ponto de Reencontro (Luz)
+
+        # Escalada Final em escada diagonal até o Portal (vão livre, sem sobreposição)
+        Platform(2675, 385, 95, 28, world=WORLD_LIGHT),    # 1º patamar de escalada (Luz - com guarda!)
+        Platform(2635, 285, 95, 28, world=WORLD_SHADOW),   # 2º patamar deslocado à esquerda (Sombra - com guarda!)
+        Platform(2825, 205, 155, 32, world=WORLD_LIGHT),   # Santuário Final do Portal (Luz - vão livre de 95px)
     ]
 
     collectibles = [
-        # Fórmula usada: x = plataforma.x + (largura / 2) - 12 | y = plataforma.y - 34
+        # Fórmula: x = plataforma.x + (largura / 2) - 12 | y = plataforma.y - 34
 
         # --- ATO I: GALERIA DOS ECOS ---
-        LightCrystal(210, 531),        # cristal na entrada (Luz)
-        LightCrystal(698, 306),        # recompensa da Rota Alta (Luz)
-        DarkCrystal(695, 461),         # recompensa da Rota Baixa (Sombra)
+        LightCrystal(190, 526),        # degrau 1 (Luz)
+        LightCrystal(503, 361),        # bifurcação (Luz)
+        DarkCrystal(655, 271),         # Rota Alta (Sombra)
+        DarkCrystal(700, 471),         # Rota Baixa (Sombra)
+        LightCrystal(810, 331),        # saída superior antes do pilar (Luz)
 
         # --- ATO II: POÇO DE CRISTAL ---
-        DarkCrystal(1350, 241),        # cristal no platô alto do Desvio Superior (Sombra)
-        LightCrystal(1520, 281),       # cristal na travessia superior (Luz)
-        DarkCrystal(1185, 451),        # cristal na calha baixa 1 (Sombra)
-        LightCrystal(1350, 421),       # cristal na calha baixa 2 (Luz)
-        DarkCrystal(1995, 241),        # cristal na crista antes da Torre (Sombra)
+        DarkCrystal(1400, 221),        # platô alto do Desvio Superior (Sombra)
+        LightCrystal(1565, 276),       # travessia superior (Luz)
+        LightCrystal(1260, 471),       # calha baixa 1 (Luz)
+        DarkCrystal(1425, 431),        # calha baixa 2 (Sombra)
+        LightCrystal(1590, 466),       # calha baixa 3 (Luz)
+        DarkCrystal(2075, 226),        # crista antes da Torre (Sombra)
 
         # --- ATO III: TORRE SEPULTADA ---
-        DarkCrystal(2360, 446),        # cristal na passagem baixa do Reencontro (Sombra)
-        LightCrystal(2528, 411),       # cristal no ponto de Reencontro (Luz)
-        DarkCrystal(2525, 261),        # cristal no degrau superior 2 (Sombra)
-        DarkCrystal(2775, 256),        # cristal no patamar final antes do portal (Sombra)
-        PenumbraDust(2860, 171),       # pó de penumbra final no Santuário do Portal (neutro)
+        DarkCrystal(2400, 466),        # passagem baixa do Reencontro (Sombra)
+        LightCrystal(2563, 421),       # ponto de Reencontro (Luz)
+        LightCrystal(2540, 246),       # degrau superior 2 (Luz)
+        DarkCrystal(2670, 251),        # patamar alto antes do portal (Sombra)
+        LightCrystal(2850, 171),       # cristal final no Santuário do Portal (Luz)
     ]
 
     enemies = [
-        # --- ATO I: GALERIA DOS ECOS (Chão bem patrulhado nos dois mundos!) ---
-        # Entrada da Galeria (antes do pilar x = 530): 1 monstro na Luz e 1 na Sombra
-        Enemy(230, ground_y - ENEMY_SIZE, 190, 520, world=WORLD_LIGHT),    # patrulha o chão inicial na Luz
-        Enemy(460, ground_y - ENEMY_SIZE, 190, 520, world=WORLD_SHADOW),   # patrulha o chão inicial na Sombra
+        # --- ATO I: GALERIA DOS ECOS (Fosso inicial + Espinhos aéreos + 6 guardas no chão) ---
+        SpikePit(285, ground_y - 20, 95, 20),                                       # fosso de cristais logo no início
+        Hazard(622, 305 - 20, 26, 20, world=WORLD_SHADOW),                          # espinho na ponta da Rota Alta
+        Hazard(985, 515 - 20, 45, 20, world=WORLD_LIGHT),                           # espinhos no topo do 1º pilar (impede descanso!)
 
-        # Corredor abaixo das rotas Alta/Baixa (entre os pilares x = 530 e x = 950):
-        # (Era o esqueleto que estava flutuando — agora patrulha o chão nos 2 mundos!)
-        Enemy(620, ground_y - ENEMY_SIZE, 605, 940, world=WORLD_LIGHT),    # guarda do corredor na Luz
-        Enemy(880, ground_y - ENEMY_SIZE, 605, 940, world=WORLD_SHADOW),   # guarda do corredor na Sombra
+        # Patrulhas antes do fosso inicial:
+        Enemy(165, ground_y - ENEMY_SIZE, 145, 270, world=WORLD_LIGHT, speed=3),    # guarda rápido 1 (Luz)
+        Enemy(235, ground_y - ENEMY_SIZE, 145, 270, world=WORLD_SHADOW, speed=3),   # guarda rápido 1 (Sombra)
 
-        # --- ATO II: POÇO DE CRISTAL (Fossos de cristais + Monstros nos trechos de chão) ---
-        SpikePit(1055, ground_y - 20, 115, 20),                          # 1º fosso de cristais no fundo do Poço
-        SpikePit(1235, ground_y - 20, 115, 20),                          # 2º fosso de cristais no fundo do Poço
-        SpikePit(1425, ground_y - 20, 125, 20),                          # 3º fosso de cristais no fundo do Poço
-        Hazard(1655, ground_y - 20, 95, 20, world=WORLD_SHADOW),         # espinhos de chão antes do pilar (Sombra)
+        # Patrulhas no corredor longo entre o fosso inicial (380) e o 1º pilar (975):
+        Enemy(420, ground_y - ENEMY_SIZE, 395, 960, world=WORLD_LIGHT, speed=4),    # guarda muito rápido (Luz)
+        Enemy(680, ground_y - ENEMY_SIZE, 395, 960, world=WORLD_LIGHT, speed=3),    # 2º guarda rápido (Luz)
+        Enemy(540, ground_y - ENEMY_SIZE, 395, 960, world=WORLD_SHADOW, speed=4),   # guarda muito rápido (Sombra)
+        Enemy(890, ground_y - ENEMY_SIZE, 395, 960, world=WORLD_SHADOW, speed=3),   # 2º guarda rápido (Sombra)
 
-        # Patrulha no trecho de chão após o pilar x = 1780 (entre 1860 e 2460) nos dois mundos:
-        Enemy(1920, ground_y - ENEMY_SIZE, 1860, 2460, world=WORLD_LIGHT), # guarda do piso após o Poço (Luz)
-        Enemy(2360, ground_y - ENEMY_SIZE, 1860, 2460, world=WORLD_SHADOW),# guarda do piso após o Poço (Sombra)
+        # --- ATO II: POÇO DE CRISTAL (Fossos + Espinhos aéreos + Corredor denso pós-pilar) ---
+        SpikePit(1110, ground_y - 20, 115, 20),                                     # 1º fosso de cristais no Poço
+        SpikePit(1295, ground_y - 20, 115, 20),                                     # 2º fosso de cristais no Poço
+        SpikePit(1485, ground_y - 20, 125, 20),                                     # 3º fosso de cristais no Poço
+        Hazard(1690, ground_y - 20, 95, 20, world=WORLD_SHADOW),                    # espinhos antes do 2º pilar (Sombra)
 
-        # Guarda na plataforma alta (Luz — plataforma em y = 320 existe na Luz, não flutua!)
-        Enemy(1825, 320 - ENEMY_SIZE, 1818, 1930, world=WORLD_LIGHT),
+        # Espinhos aéreos nas travessias do Poço:
+        Hazard(1532, 310 - 20, 26, 20, world=WORLD_LIGHT),                          # espinho na ponta da travessia superior
+        Hazard(1455, 465 - 20, 26, 20, world=WORLD_SHADOW),                         # espinho na ponta da calha baixa 2
 
-        # --- ATO III: TORRE SEPULTADA (Mais monstros no chão + Guarda do topo) ---
-        SpikePit(2570, ground_y - 20, 120, 20),                          # fosso de cristais na base da Torre
+        # Corredor inferior entre o 2º pilar (1875) e o fosso da Torre (2585):
+        Enemy(1900, ground_y - ENEMY_SIZE, 1885, 2565, world=WORLD_LIGHT, speed=4), # guarda muito rápido (Luz)
+        Enemy(2150, ground_y - ENEMY_SIZE, 1885, 2565, world=WORLD_LIGHT, speed=3), # 2º guarda (Luz)
+        Enemy(2040, ground_y - ENEMY_SIZE, 1885, 2565, world=WORLD_SHADOW, speed=4),# guarda muito rápido (Sombra)
+        Enemy(2450, ground_y - ENEMY_SIZE, 1885, 2565, world=WORLD_SHADOW, speed=3),# 2º guarda (Sombra)
 
-        # Dupla de monstros patrulhando o piso final da Torre (entre 2695 e 2970):
-        Enemy(2710, ground_y - ENEMY_SIZE, 2695, 2970, world=WORLD_LIGHT), # guarda final do piso (Luz)
-        Enemy(2920, ground_y - ENEMY_SIZE, 2695, 2970, world=WORLD_SHADOW),# guarda final do piso (Sombra)
+        # --- ATO III: TORRE SEPULTADA (Corredor final lotado + Dupla guarda na escalada) ---
+        SpikePit(2585, ground_y - 20, 120, 20),                                     # fosso de cristais na base da Torre
+        Hazard(2825, ground_y - 20, 60, 20, world=WORLD_LIGHT),                     # espinhos no piso sob o portal (Luz)
 
-        # Guarda final no patamar superior (y = 290 existe na Sombra — bem apoiado!)
-        Enemy(2740, 290 - ENEMY_SIZE, 2732, 2840, world=WORLD_SHADOW),
+        # Quarteto de guardas no piso final da Torre (entre 2715 e 2975):
+        Enemy(2720, ground_y - ENEMY_SIZE, 2715, 2975, world=WORLD_LIGHT, speed=4), # guarda veloz 1 (Luz)
+        Enemy(2920, ground_y - ENEMY_SIZE, 2715, 2975, world=WORLD_LIGHT, speed=3), # guarda veloz 2 (Luz)
+        Enemy(2760, ground_y - ENEMY_SIZE, 2715, 2975, world=WORLD_SHADOW, speed=4),# guarda veloz 1 (Sombra)
+        Enemy(2950, ground_y - ENEMY_SIZE, 2715, 2975, world=WORLD_SHADOW, speed=3),# guarda veloz 2 (Sombra)
+
+        # Dupla de guardas protegendo os dois últimos degraus da subida ao portal:
+        Enemy(2680, 385 - ENEMY_SIZE, 2678, 2750, world=WORLD_LIGHT, speed=1),      # guarda no 1º patamar (Luz)
+        Enemy(2640, 285 - ENEMY_SIZE, 2638, 2710, world=WORLD_SHADOW, speed=1),     # guarda no 2º patamar (Sombra)
     ]
 
-    # Portal de conclusão da Fase 3 posicionado no canto direito do Santuário (205 - 64 = 141)
+    # Portal de conclusão da Fase 3 no Santuário Superior (Luz - topo em y = 205 -> 205 - 64 = 141)
     portal = Portal(2915, 205 - 64)
 
     return {
