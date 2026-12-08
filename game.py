@@ -157,6 +157,7 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
         self.camera.update(self.player.rect, suave=False)  # Centraliza a câmera imediatamente no jogador
 
     def perder_vida(self):  # Trata perda de vida do jogador
+        self.audio.play("morte")       # som de morte
         if self.player.tomar_dano():   # perde 1 vida e vê se ainda restam
             self.respawnar()           # volta ao ponto de respawn
         else:  # Se não restam vidas
@@ -226,6 +227,9 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
                 telas.tela_vitoria(self) # acabou o jogo.tela de vitória
 
     def tela_jogo(self):  # Atualiza eventos, lógica e desenho da fase
+        # música da fase (só troca quando a fase muda; respeita o volume e o mudo)
+        self.audio.tocar_musica(self.level.level_number, 0.0 if self.mudo else self.volume_atual)
+
         # 1. Eventos: o que o jogador fez?
 
         for event in pygame.event.get():  # Lê eventos da fila do pygame
@@ -244,6 +248,7 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
                     self.current_world = novo  # Troca para o novo mundo
 
         # 2. Atualizar: movimento do jogador
+        vel_antes = self.player.vel_y  # pra saber se o pulo começou neste quadro
         keys = pygame.key.get_pressed()
         mouse = pygame.mouse.get_pressed()
         self.player.update(                                   # usa as binds(teclas) selecionadas pelo usuario previamente no menu do jogo
@@ -252,6 +257,8 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
             bind_pressionado(self.binds["frente"], keys, mouse),
             bind_pressionado(self.binds["pular"], keys, mouse),
         )
+        if self.player.vel_y < 0 and vel_antes >= 0:  # começou a subir agora: pulou
+            self.audio.play("pulo")
 
         coletados = collect_touching(self.player.rect, self.level.collectibles, self.scoreboard, self.current_world)  # coleta itens que o jogador toca
         for item in coletados:  # aplica o efeito de cada item pego

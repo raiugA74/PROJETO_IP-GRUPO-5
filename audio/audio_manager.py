@@ -7,13 +7,30 @@ PASTA_SONS = "assets/sounds/"
 # pra colocar um som novo é só botar o arquivo na pasta e adicionar aqui
 SONS = {
     "coletar": "coletar.wav",
+    "pulo": "pulo.wav",
+    "morte": "morte.wav",
 }
+# volume de cada som em relação ao volume geral (quem não está aqui usa 1.0)
+FORCA_SONS = {
+    "pulo": 0.45,   # toca toda hora, então fica baixinho
+    "morte": 0.9,
+}
+
+PASTA_MUSICAS = "assets/music/"
+
+# número da fase : música de fundo (toca em loop). Fase sem música aqui fica em silêncio.
+MUSICAS = {
+    1: "fase1.wav",
+}
+VOLUME_MUSICA = 0.3   # a música fica bem mais baixa que os efeitos
 
 
 class AudioManager:
     def __init__(self, volume=0.5):
         self.sons = {}
         self.ligado = True
+        self.volume = volume       # volume geral (o jogo atualiza junto com a música: barra de volume e mudo)
+        self.musica_atual = None   # arquivo que está tocando agora
         try:
             pygame.mixer.init()
         except pygame.error:
@@ -35,4 +52,22 @@ class AudioManager:
     def play(self, nome):
         # ex: audio.play("coletar")
         if nome in self.sons and self.sons[nome] is not None:
+            self.sons[nome].set_volume(self.volume * FORCA_SONS.get(nome, 1.0))
             self.sons[nome].play()
+
+    def tocar_musica(self, fase, volume):
+        # pode ser chamado todo quadro: só troca a música quando a fase muda
+        if not self.ligado:
+            return
+        self.volume = volume   # os efeitos seguem o mesmo volume (e o mudo)
+        arquivo = MUSICAS.get(fase)
+        if arquivo != self.musica_atual:
+            self.musica_atual = arquivo
+            pygame.mixer.music.stop()
+            if arquivo is not None:
+                try:
+                    pygame.mixer.music.load(PASTA_MUSICAS + arquivo)
+                    pygame.mixer.music.play(-1)   # -1 = repete para sempre
+                except (pygame.error, FileNotFoundError):
+                    print("Música não encontrada:", PASTA_MUSICAS + arquivo)
+        pygame.mixer.music.set_volume(volume * VOLUME_MUSICA)
