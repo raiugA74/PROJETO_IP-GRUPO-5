@@ -568,9 +568,9 @@ _FRASCO = [
 COLETAVEIS = {
     # type_name do coletável: (desenho reserva, cores, cor do brilho, imagem em assets/images/)
     # Se a imagem existir, ela é usada; o desenho por letras só aparece se a imagem não carregar.
-    "light cristal": (_CRISTAL, {"O": (90, 50, 10), "W": (255, 255, 230), "C": (250, 200, 60),
+    "cristal de luz": (_CRISTAL, {"O": (90, 50, 10), "W": (255, 255, 230), "C": (250, 200, 60),
                                  "D": (200, 130, 30)}, (255, 190, 60), "coletaveis/cristal_luz.png"),
-    "dark cristal": (_CRISTAL, {"O": (20, 6, 30), "W": (190, 140, 255), "C": (90, 40, 150),
+    "cristal da sombra": (_CRISTAL, {"O": (20, 6, 30), "W": (190, 140, 255), "C": (90, 40, 150),
                                 "D": (50, 20, 90)}, (150, 70, 240), "coletaveis/cristal_sombra.png"),
     "pó de penumbra": (_FRASCO, {"O": (20, 40, 20), "K": (140, 90, 50), "W": (230, 255, 230),
                                  "G": (130, 215, 110), "L": (245, 255, 210)}, (120, 220, 100), None),
@@ -698,7 +698,8 @@ class LevelTheme:
         img, dy = self.cache[chave]
         screen.blit(img, (r.x, r.y + dy))
 
-    def draw_collectible(self, screen, item):
+    def draw_collectible(self, screen, item, world=None, so_contorno=False):
+        # world: mundo atual, desenha só o contorno (item do outro mundo na penumbra)
         tipo = item.type_name
         if tipo not in COLETAVEIS:   # tipo novo sem sprite: quadrado simples
             pygame.draw.rect(screen, item.color, item.rect)
@@ -798,6 +799,14 @@ class LevelTheme:
         img = self.cache[chave]
         x = hazard.rect.centerx - img.get_width() // 2
         screen.blit(img, (x, hazard.rect.bottom - img.get_height() + 1))  # apoiado no chão
+
+    def draw_enemy_outline(self, screen, enemy, world):
+        # TODO(Pessoa B): contorno de um inimigo do outro mundo (world = mundo atual do jogador)
+        pass
+
+    def draw_hazard_outline(self, screen, hazard, world):
+        # TODO(Pessoa B): contorno de um espinho do outro mundo (world = mundo atual do jogador)
+        pass
 
     def numerar_inimigos(self, inimigos):
         # numera só os inimigos de verdade (a lista também pode ter espinhos)

@@ -13,6 +13,7 @@ from classes.camera import Camera                    # camera que se move
 from levels.level import Level                       # a classe da fase
 from classes.sprite_sheet import PlayerAnimator      # animação do jogador
 from audio import AudioManager                       # sons do jogo
+from levels.level_art import tema                   # desenho dos contornos do outro mundo (quando coleta a penumbra)
 import menu  # Módulo das telas de menu, opções, som, controle e game over
 import telas # tela final de vitória
 from save_manager import salvar_jogo  # Função para salvar o progresso do jogo
@@ -99,6 +100,29 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
 
         self.tempo_jogo = 0.0  # Cronômetro acumulado da partida em segundos
 
+        self.efeitos = {"penumbra": 0, "escudo": 0}  # tempo restante de cada efeito dos coletaveis que tem tempo limite
+
+    def resetar_efeitos(self):  # desliga todos os efeitos (respawn e reinício)
+        for nome in self.efeitos:
+            self.efeitos[nome] = 0
+
+    def atualizar_efeitos(self):  # diminui 1 quadro(segundo) de cada efeito ativo
+        for nome in self.efeitos:
+            if self.efeitos[nome] > 0:
+                self.efeitos[nome] -= 1
+
+    def desenhar_contornos(self, surface):  # efeito da penumbra: contorno do que é do outro mundo
+        for item in self.level.collectibles:
+            if not item.visible_in(self.current_world):
+                item.draw(surface, self.current_world, so_contorno=True)
+        for e in self.level.enemies:
+            if e.world is None or e.is_active(self.current_world):
+                continue  # rio e fosso valem nos dois mundos; o resto do mundo atual já é desenhado
+            if hasattr(e, "left_limit"):
+                tema.draw_enemy_outline(surface, e, self.current_world)
+            else:
+                tema.draw_hazard_outline(surface, e, self.current_world)
+
     def aplicar_audio(self):  # função definida fora e antes do while
         volume_efetivo = 0.0 if self.mudo else self.volume_atual  # Zera volume se mutado, senão usa volume_atual
         self.som_clique.set_volume(volume_efetivo)  # Atualiza volume do som de clique
@@ -113,6 +137,7 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
     def respawnar(self):  # Reposiciona jogador e câmera após perder vida ou reiniciar
         # leva o jogador de volta ao ponto de respawn, sem perder o progresso
         self.player.respawnar()                        # posição, velocidade de queda e invulnerabilidade
+        self.resetar_efeitos()                         # penumbra e escudo reiniciam ao renascer
         self.current_world = WORLD_LIGHT               # volta ao mundo da Luz
         self.animador.olhando_esquerda = False         # renasce olhando para a direita, no sentido da fase até então
         self.animador.ultimo_x = self.player.rect.x    # o teleporte não conta como "andou para a esquerda"
@@ -220,10 +245,10 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
             bind_pressionado(self.binds["pular"], keys, mouse),
         )
 
-        collect_touching(self.player.rect, self.level.collectibles, self.scoreboard)  # coleta itens que o jogador toca
+        collect_touching(self.player.rect, self.level.collectibles, self.scoreboard, self.current_world)  # coleta itens que o jogador toca
 
         if self.level.portal is not None:  # Verifica se a fase atual possui portal de saída
-            if self.level.portal.can_enter(self.player.rect, len(self.level.collectibles)):  # Se pegou tudo e encostou no portal
+            if self.level.portal.can_enter(self.player.rect, sum(1 for c in self.level.collectibles if c.required)):  # Se pegou tudo e encostou no portal
                 self.avancar_fase()  # Avança para a próxima fase
                 return  # Encerra o quadro atual para já desenhar a nova fase
 
@@ -231,6 +256,7 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
             enemy.update()                # inimigo dá um passo (espinho não faz nada)
 
         self.player.atualizar_invulnerabilidade()  # diminui 1 por quadro (60 = 1 segundo)
+        self.atualizar_efeitos()                   # diminui os timers de penumbra e escudo
 
         tocou = any(e.hits(self.player, self.current_world) for e in self.level.enemies)  # algo perigoso encostou
         if tocou and not self.player.invulneravel():  # encostou e já passou o tempo de espera
@@ -253,11 +279,14 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
         self.level.draw(self.mundo_surface, self.current_world, self.camera.x)  # fundo (segue a câmera) e plataformas
 
         if self.level.portal is not None:  # Verifica se a fase atual possui um portal de saída
-            portal_ativo = len(self.level.collectibles) == 0  # Fica True quando todos os coletáveis da fase já foram pegos
+            portal_ativo = sum(1 for c in self.level.collectibles if c.required) == 0  # Fica True quando todos os coletáveis da fase já foram pegos
             self.level.portal.draw(self.mundo_surface, ativo=portal_ativo)  # Desenha o portal (apagado se faltam itens, aceso se já liberou)
 
         for item in self.level.collectibles:  # desenha os coletáveis no mundo inteiro
-            item.draw(self.mundo_surface)  # Desenha o item na superfície do mundo
+            item.draw(self.mundo_surface, self.current_world)  # Desenha o item na superfície do mundo
+
+        if self.efeitos["penumbra"] > 0:                        # penumbra ativa: mostra o contorno do outro mundo
+            self.desenhar_contornos(self.mundo_surface)
 
         for enemy in self.level.enemies:                        # passa por cada inimigo e espinho
             enemy.draw(self.mundo_surface, self.current_world)  # desenha no mundo inteiro
