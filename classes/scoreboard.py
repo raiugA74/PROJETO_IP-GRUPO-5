@@ -37,7 +37,7 @@ class Scoreboard:
             img = cheio if i < vidas else vazio   # vida que ainda tem = cheio, perdida = escuro
             tela.blit(img, (x + i * (largura + espaco), y))
 
-    CRISTAIS = ("cristal de luz", "cristal de sombra")   # os que precisam ser coletados obrigatoriamente (contador x/total)
+    CRISTAIS = ("cristal de luz", "cristal da sombra")   # os que precisam ser coletados obrigatoriamente (contador x/total)
 
     def draw(self, screen, font, vidas, mundo, collectibles=()):   # mostra corações + coletáveis
         self.desenhar_vidas(screen, vidas, mundo)   # corações no canto superior direito
