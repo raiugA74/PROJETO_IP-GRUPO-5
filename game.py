@@ -269,18 +269,14 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
         area = pygame.Rect(int(self.camera.x), int(self.camera.y), SCREEN_WIDTH, SCREEN_HEIGHT)  # Define retângulo visível da câmera
         self.screen.blit(self.mundo_surface, (0, 0), area)  # cola esse recorte na tela, começando no canto (0, 0)
 
-        self.scoreboard.draw(self.screen, self.font, self.player.vidas, self.current_world)  # placar direto na tela, por isso fica parado (não anda com a câmera)
-
-        # vidas no canto direito como contador numérico
-        texto_vidas = self.font.render(f"{tr(self, 'vidas')}: {self.player.vidas}", True, (255, 255, 255)) # Renderiza o texto de vidas com a fonte definida, mostrando o número de vidas restantes do jogador
-        self.screen.blit(texto_vidas, (SCREEN_WIDTH - 140, 10)) # Desenha o texto de vidas no canto superior direito da tela
-
-        # Formata o tempo em MM:SS (teve alterações)
-        segundos_totais = int(self.tempo_jogo) # Converte o tempo de jogo em segundos inteiros
-        minutos = segundos_totais // 60 # Calcula os minutos totais
-        segundos = segundos_totais % 60 # Calcula os segundos restantes após os minutos
-        texto_tempo = self.font.render(f"{tr(self, 'tempo')}: {minutos:02d}:{segundos:02d}", True, (255, 255, 255)) # Renderiza o texto do tempo no formato MM:SS
-        self.screen.blit(texto_tempo, (SCREEN_WIDTH - 140, 38)) # Desenha o texto do tempo no canto superior direito da tela, abaixo do contador de vidas
+        self.scoreboard.draw(self.screen, self.font, self.player.vidas, self.current_world)  # mostra o placar junto as vidas em formato de coração
+        
+        # Formata o tempo em MM:SS
+        segundos_totais = int(self.tempo_jogo)  # Converte tempo decorrido para segundos inteiros
+        minutos = segundos_totais // 60  # Calcula minutos completos
+        segundos = segundos_totais % 60  # Calcula segundos restantes
+        texto_tempo = self.font.render(f"Tempo: {minutos:02d}:{segundos:02d}", True, (255, 255, 255))  # Renderiza cronômetro formatado
+        self.screen.blit(texto_tempo, (SCREEN_WIDTH - 140, 50))  # Desenha cronômetro abaixo das vidas
         pygame.display.flip()  # Atualiza o display com tudo que foi desenhado no quadro
 
         self.clock.tick(FPS)  # limita a 60 quadros por segundo
