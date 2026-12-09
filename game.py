@@ -261,6 +261,8 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
             self.audio.play("pulo")
 
         coletados = collect_touching(self.player.rect, self.level.collectibles, self.scoreboard, self.current_world)  # coleta itens que o jogador toca
+        if coletados:  # som de coleta (uma vez só, mesmo pegando dois itens no mesmo quadro)
+            self.audio.play("coletar")
         for item in coletados:  # aplica o efeito de cada item pego
             self.aplicar_efeito(item)
 

@@ -12,8 +12,9 @@ SONS = {
 }
 # volume de cada som em relação ao volume geral (quem não está aqui usa 1.0)
 FORCA_SONS = {
-    "pulo": 0.45,   # toca toda hora, então fica baixinho
-    "morte": 0.9,
+    "coletar": 0.35,   # o arquivo é bem forte, então fica mais baixo
+    "pulo": 0.4,       # toca toda hora, então fica baixinho
+    "morte": 0.6,
 }
 
 PASTA_MUSICAS = "assets/music/"
@@ -36,9 +37,14 @@ class AudioManager:
         except pygame.error:
             print("Sem placa de som: o jogo vai rodar sem áudio.")  # o jogo continua mesmo sem som
             self.ligado = False
+        self.canais = {}
         if self.ligado:
-            for nome in SONS:
+            # cada som tem um canal só dele: tocar de novo substitui o anterior em vez de empilhar
+            # (sons empilhados somam volume e o áudio estoura/distorce)
+            pygame.mixer.set_reserved(len(SONS))
+            for i, nome in enumerate(SONS):
                 self.sons[nome] = self.carregar_som(PASTA_SONS + SONS[nome], volume)
+                self.canais[nome] = pygame.mixer.Channel(i)
 
     def carregar_som(self, caminho, volume):
         try:
@@ -53,7 +59,7 @@ class AudioManager:
         # ex: audio.play("coletar")
         if nome in self.sons and self.sons[nome] is not None:
             self.sons[nome].set_volume(self.volume * FORCA_SONS.get(nome, 1.0))
-            self.sons[nome].play()
+            self.canais[nome].play(self.sons[nome])
 
     def tocar_musica(self, fase, volume):
         # pode ser chamado todo quadro: só troca a música quando a fase muda
