@@ -1,5 +1,8 @@
 import pygame
 from constants import WORLD_LIGHT, WORLD_SHADOW, FPS, PENUMBRA_DUST_COLOR, SHIELD_COLOR
+from levels.level_art import COLETAVEIS   # imagem de cada coletável (a mesma usada na fase)
+
+TAMANHO_ICONE = 22   # altura do ícone ao lado do texto do placar
 
 
 class Scoreboard:
@@ -15,6 +18,19 @@ class Scoreboard:
             WORLD_LIGHT: self._carregar_coracao("assets/images/hud/coracao_luz.png"),
             WORLD_SHADOW: self._carregar_coracao("assets/images/hud/coracao_sombra.png"),
         }
+        self.icones = {name: self._carregar_icone(name) for name in self.counts}   # ícone de cada linha
+
+    def _carregar_icone(self, nome):   # imagem do coletável pelo nome dele, diminuída para caber na linha
+        arquivo = COLETAVEIS.get(nome, (None,) * 4)[3]
+        if arquivo is None:
+            return None                       # coletável sem imagem: a linha fica só com o texto
+        try:
+            img = pygame.image.load("assets/images/" + arquivo).convert_alpha()
+        except (pygame.error, FileNotFoundError):
+            print("Imagem não encontrada:", "assets/images/" + arquivo)
+            return None
+        largura = round(img.get_width() * TAMANHO_ICONE / img.get_height())
+        return pygame.transform.smoothscale(img, (largura, TAMANHO_ICONE))
 
     def _carregar_coracao(self, caminho):   # carrega o sprite e cria a versão escura (vida perdida)
         img = pygame.image.load(caminho).convert_alpha()
@@ -68,5 +84,9 @@ class Scoreboard:
                 rotulo = "vida extra" if name == "vida max" else name   # muda só o que aparece na tela
                 texto = f"{rotulo}: {amount}"
             text = font.render(texto, True, cor)
-            screen.blit(text, (10, y))
+            icone = self.icones.get(name)
+            if icone is not None:   # ícone centralizado no espaço à esquerda, na altura do texto
+                screen.blit(icone, (10 + (TAMANHO_ICONE - icone.get_width()) // 2,
+                                    y + (text.get_height() - icone.get_height()) // 2))
+            screen.blit(text, (10 + TAMANHO_ICONE + 6, y))
             y += 26
