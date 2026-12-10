@@ -312,9 +312,6 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
             enemy.draw(self.mundo_surface, self.current_world)  # desenha no mundo inteiro
 
         if self.player.hit_timer == 0 or (self.player.hit_timer // 5) % 2 == 0:  # pisca enquanto está invulnerável
-            self.animador.draw(self.mundo_surface, self.player)    # desenha o jogador no mundo inteiro
-
-        if self.player.hit_timer == 0 or (self.player.hit_timer // 5) % 2 == 0:  # pisca enquanto está invulnerável
             self.animador.draw(self.mundo_surface, self.player)    # desenha o jogador no mundo 
         self.player.desenhar_escudo(self.mundo_surface, self.efeitos["escudo"])  # animação do escudo
 
