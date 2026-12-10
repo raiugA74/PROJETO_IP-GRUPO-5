@@ -61,26 +61,56 @@ O placar, no canto da tela, mostra quantos itens de cada tipo já foram coletado
   <p>Tela de controles, onde dá para trocar as teclas ou usar os botões do mouse</p>
 </div>
 
-<div align="center">
-  <img width="1280" height="720" alt="Fase 1 - Floresta dos Elfos" src="docs/prints/fase1.png" />
-  <p>Fase 1, Floresta dos Elfos</p>
-</div>
+### Fase 1 — Floresta dos Elfos
 
-<div align="center">
-  <img width="1280" height="720" alt="Fase 2 - Caverna dos Anões" src="docs/prints/fase2.png" />
-  <p>Fase 2, Caverna dos Anões, com o Pó de Penumbra ativo</p>
-</div>
+<table>
+  <tr>
+    <td align="center">
+      <img src="docs/prints/fase1_luz.png" alt="Fase 1 - Mundo da Luz" width="600" />
+      <br />
+      <sub>Mundo da Luz</sub>
+    </td>
+    <td align="center">
+      <img src="docs/prints/fase1_sombra.png" alt="Fase 1 - Mundo da Sombra" width="600" />
+      <br />
+      <sub>Mundo da Sombra</sub>
+    </td>
+  </tr>
+</table>
 
-<div align="center">
-  <img width="1280" height="720" alt="Fase 3 - Masmorra" src="docs/prints/fase3.png" />
-  <p>Fase 3, Masmorra</p>
-</div>
+### Fase 2 — Caverna dos Anões
 
----
+<table>
+  <tr>
+    <td align="center">
+      <img src="docs/prints/fase2_luz.png" alt="Fase 2 - Mundo da Luz" width="600" />
+      <br />
+      <sub>Mundo da Luz</sub>
+    </td>
+    <td align="center">
+      <img src="docs/prints/fase2_sombra.png" alt="Fase 2 - Mundo da Sombra" width="600" />
+      <br />
+      <sub>Mundo da Sombra (com Pó de Penumbra ativo)</sub>
+    </td>
+  </tr>
+</table>
 
-## Como o código está organizado
+### Fase 3 — Masmorra
 
-Dividimos o projeto em pastas e arquivos pequenos, cada um cuidando de uma coisa. Assim cada pessoa podia trabalhar na sua parte sem mexer demais no que os outros estavam fazendo.
+<table>
+  <tr>
+    <td align="center">
+      <img src="docs/prints/fase3_luz.png" alt="Fase 3 - Mundo da Luz" width="600" />
+      <br />
+      <sub>Mundo da Luz</sub>
+    </td>
+    <td align="center">
+      <img src="docs/prints/fase3_sombra.png" alt="Fase 3 - Mundo da Sombra" width="600" />
+      <br />
+      <sub>Mundo da Sombra</sub>
+    </td>
+  </tr>
+</table>
 
 ### Imagens e sons (`assets/`)
 
