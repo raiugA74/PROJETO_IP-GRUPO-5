@@ -12,16 +12,18 @@ SONS = {
 }
 # volume de cada som em relação ao volume geral (quem não está aqui usa 1.0)
 FORCA_SONS = {
-    "coletar": 0.35,   # o arquivo é bem forte, então fica mais baixo
+    "coletar": 0.18,   # o arquivo é bem forte, então fica bem baixo
     "pulo": 0.4,       # toca toda hora, então fica baixinho
     "morte": 0.6,
 }
 
 PASTA_MUSICAS = "assets/music/"
 
-# número da fase : música de fundo (toca em loop). Fase sem música aqui fica em silêncio.
+# número da fase : (música de fundo, volume dela). Toca em loop. Fase sem música aqui fica em silêncio.
 MUSICAS = {
-    1: "fase1.wav",
+    1: ("fase1.wav", 1.0),
+    2: ("fase2.wav", 0.5),   # som ambiente da caverna: bem baixinho
+    3: ("fase3.wav", 0.5),   # som ambiente da masmorra: bem baixinho
 }
 VOLUME_MUSICA = 0.3   # a música fica bem mais baixa que os efeitos
 
@@ -66,7 +68,7 @@ class AudioManager:
         if not self.ligado:
             return
         self.volume = volume   # os efeitos seguem o mesmo volume (e o mudo)
-        arquivo = MUSICAS.get(fase)
+        arquivo, volume_fase = MUSICAS.get(fase, (None, 0.0))
         if arquivo != self.musica_atual:
             self.musica_atual = arquivo
             pygame.mixer.music.stop()
@@ -76,4 +78,4 @@ class AudioManager:
                     pygame.mixer.music.play(-1)   # -1 = repete para sempre
                 except (pygame.error, FileNotFoundError):
                     print("Música não encontrada:", PASTA_MUSICAS + arquivo)
-        pygame.mixer.music.set_volume(volume * VOLUME_MUSICA)
+        pygame.mixer.music.set_volume(volume * VOLUME_MUSICA * volume_fase)
