@@ -616,6 +616,38 @@ def construir_coletavel(tipo, tamanho):
 
 # ---------------------------------------------------------------------------
 # Tema: carrega as imagens, guarda tudo pronto e desenha a cada quadro
+ALTURA_PORTAL = 1.5      # desenho do portal 50% mais alto que a área de entrada
+QUADROS_PORTAL = 24      # quadros do giro (feitos uma vez só)
+
+
+def construir_portal(altura):
+    """Quadros do portal girando (colorido e acinzentado) e o buraco escuro do meio."""
+    try:
+        img = pygame.image.load("assets/images/portal/portal.png").convert_alpha()
+    except (pygame.error, FileNotFoundError):
+        print("Imagem não encontrada: assets/images/portal/portal.png")
+        return None
+    largura = round(img.get_width() * altura / img.get_height())
+    # gira um redemoinho redondo e depois achata de volta para o formato oval
+    redondo = pygame.transform.smoothscale(img, (altura, altura))
+    cores, cinzas = [], []
+    for i in range(QUADROS_PORTAL):
+        girado = pygame.transform.rotate(redondo, -i * 360 / QUADROS_PORTAL)
+        oval = pygame.transform.smoothscale(girado, (round(girado.get_width() * largura / altura), girado.get_height()))
+        corte = oval.subsurface(pygame.Rect(0, 0, largura, altura).move(
+            (oval.get_width() - largura) // 2, (oval.get_height() - altura) // 2)).copy()
+        cores.append(corte)
+        cinza = _tingir(corte, (150, 150, 180))                 # trancado: sem cor e mais apagado
+        cinza.fill((255, 255, 255, 150), special_flags=pygame.BLEND_RGBA_MULT)
+        cinzas.append(cinza)
+    buraco = pygame.Surface((largura, altura), pygame.SRCALPHA)
+    for k in range(10, 0, -1):                                    # centro escuro, borda suave
+        r = pygame.Rect(0, 0, largura * k // 14, altura * k // 14)
+        r.center = (largura // 2, altura // 2)
+        pygame.draw.ellipse(buraco, (14, 6, 30, 255 - k * 18), r)
+    return cores, cinzas, buraco
+
+
 # ---------------------------------------------------------------------------
 class LevelTheme:
     def __init__(self, nome="floresta"):
@@ -903,6 +935,24 @@ class LevelTheme:
             flutua = int(math.sin(pygame.time.get_ticks() / 200 + enemy.left_limit) * 3) - 6
         x = enemy.rect.centerx - img.get_width() // 2
         screen.blit(img, (x, enemy.rect.bottom - img.get_height() + flutua))
+
+    def draw_portal(self, screen, portal, ativo):
+        """Portal girando: acinzentado e lento enquanto faltam cristais, colorido quando libera."""
+        if "portal" not in self.cache:
+            self.cache["portal"] = construir_portal(round(portal.rect.height * ALTURA_PORTAL))
+        quadros = self.cache["portal"]
+        if quadros is None:   # sem imagem: desenho provisório
+            pygame.draw.rect(screen, (80, 240, 255) if ativo else (110, 110, 130), portal.rect, border_radius=20)
+            return
+        cores, cinzas, buraco = quadros
+        t = pygame.time.get_ticks() / 1000
+        lista = cores if ativo else cinzas
+        img = lista[int(t * (14 if ativo else 4)) % len(lista)]
+        cx = portal.rect.centerx
+        base = portal.rect.bottom + 4                         # apoiado na plataforma
+        cy = base - buraco.get_height() // 2
+        screen.blit(buraco, (cx - buraco.get_width() // 2, cy - buraco.get_height() // 2))
+        screen.blit(img, (cx - img.get_width() // 2, cy - img.get_height() // 2))
 
 
 tema = LevelTheme()   # um tema só, compartilhado por fase, espinhos e inimigos
