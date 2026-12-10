@@ -69,7 +69,7 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
         self.camera = Camera()  # Instancia a câmera do jogo
         self.mundo_surface = pygame.Surface((LEVEL_WIDTH, LEVEL_HEIGHT))  # a camera movel
 
-        self.font = pygame.font.SysFont("arial", 22)  # fonte do placar
+        self.font = pygame.font.SysFont("palatinolinotype", 22)  # fonte do placar
         self.scoreboard = Scoreboard()                # placar com a contagem por tipo
 
         self.estado = "menu"  # menu do jogo
@@ -172,7 +172,7 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
     def avancar_fase(self):  # Carrega a próxima fase quando o jogador entra no portal
         proximo_numero = self.level.level_number + 1  # Calcula o número da próxima fase
         if proximo_numero > ULTIMA_FASE:
-            self.estado = "vitoria"
+            story.abrir_historia(self, "final", proximo_estado="vitoria")  # parte final e depois a tela de vitória
             return
 
         cena_por_fase = {  # Liga cada número de fase à chave da história correspondente

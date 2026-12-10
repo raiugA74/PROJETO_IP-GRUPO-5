@@ -1,41 +1,45 @@
-import pygame
 import os
-from constants import SCREEN_WIDTH, SCREEN_HEIGHT, FPS  # Dimensões da tela e FPS
-from interface.idiomas import tr  # Função de tradução (pt / en)
 
-HISTORIAS = {  # Textos das cenas de história por chave (ex: "intro", "fase_1", "fase_2", "fase_3", "fase_4")
+import pygame
+
+from constants import SCREEN_WIDTH, SCREEN_HEIGHT, FPS  # Dimensões da tela e FPS
+from interface.fontes import fonte  # Fontes centralizadas 
+from interface.idiomas import tr  # Função de tradução
+
+HISTORIAS = {  # texto de cada cena
     "pt": {
-        "intro": [  # História principal ao iniciar Novo Jogo: maldição, Radiância e o chamado para a jornada
-            "Há quase duas décadas, uma bruxa teve a visão de que dois irmãos nasceriam na Cidade da Luz e a levariam à ruína.",
+        "intro": [  # introdução 
+            "Há muito tempo atrás, uma bruxa teve a visão de que dois irmãos nasceriam na Cidade da Luz e Sombra e a levariam à ruína.",
             "Para impedir esse destino, ela os amaldiçoou no nascimento, condenando suas almas a dividirem o mesmo corpo.",
-            "Quinze anos depois, Radiância surge em sonhos e concede a eles os poderes da luz e da escuridão.",
-            "A divindade revela a fórmula de uma poção capaz de quebrar a maldição e três locais com os ingredientes — mas o elixir só fará efeito no castelo da bruxa, após derrotá-la.",
-            "Após um ano de treino para dominar luz e escuridão, é hora de partir em busca dos três ingredientes e do confronto final."
+            "Quinze anos depois, uma Divindade surge em sonhos e concede a eles os poderes da luz e da escuridão.",
+            "A Divindade revela a fórmula de uma poção capaz de quebrar a maldição e três locais com os ingredientes — mas é preciso enfrentar muitos desafios no caminho.",
+            "Chegou a hora de partir em busca dos três ingredientes e quebrar a maldição."
         ],
-        "fase_1": [  # 1º mapa: Floresta dos Elfos (primeiro ingrediente)
+        "fase_1": [  # primeira fase. a imagem será a da floresta mesmo. de igual forma pra 2 e 3
             "O primeiro destino é a Floresta dos Elfos, lar de seres ancestrais de grande poder e longevidade.",
             "A mata está tomada por um clima sombrio causado pela bruxa — encontre o primeiro ingrediente antes que a floresta caia em ruínas."
         ],
-        "fase_2": [  # 2º mapa: Caverna dos Anões (segundo ingrediente)
+        "fase_2": [  
             "O próximo caminho leva à Caverna dos Anões, mestres da forja e da mineração.",
             "O lugar está vazio: os anões fugiram quando a magia da bruxa abriu uma fenda profunda para uma masmorra. Recupere o segundo ingrediente."
         ],
-        "fase_3": [  # 3º mapa: Masmorra (terceiro ingrediente)
+        "fase_3": [  
             "Nas entranhas do castelo da bruxa fica a masmorra, onde criaturas são presas para experimentos e poções sombrias.",
             "Enfrente os perigos deste lugar e garanta o terceiro e último ingrediente da poção."
+
         ],
-        "fase_4": [  # 4º mapa: Castelo da Bruxa (batalha final e escolha)
-            "Com os três ingredientes em mãos, os irmãos sobem ao castelo sombrio, cheio de plantas exóticas e artefatos alquímicos.",
-            "A bruxa está à frente para a batalha decisiva — e, depois dela, Radiância trará a escolha final: beber o elixir e viver separados sem os poderes, ou mantê-los ligados ao mesmo corpo como parte do panteão da divindade."
+        "final": [  # trecho final
+            "Com o terceiro ingrediente em mãos, os irmãos sentem que finalmente chegaram no objetivo.",
+            "Os três ingredientes brilham juntos. Eles parecem refletir os desafios que passaram, enquanto cada um assume seu próprio corpo pela primeira vez."
         ],
     },
     "en": {
         "intro": [
-            "Nearly two decades ago, a witch foresaw that two brothers born in the City of Light would bring her ruin.",
+            "A long time ago, a witch foresaw that two brothers born in the City of Light would bring her ruin.",
             "To stop that fate, she cursed them at birth, binding their souls to share a single body.",
-            "Fifteen years later, Radiance appears in their dreams and grants them the powers of light and darkness.",
-            "The deity reveals a potion formula that can break the curse and three locations holding the ingredients — yet it will only work inside the witch's castle, after defeating her.",
-            "After a year of training to master light and darkness, it is time to set out for the three ingredients and the final showdown."
+            "Fifteen years later, a Deity appears in their dreams and grants them the powers of light and darkness.",
+            "The Deity reveals a potion formula that can break the curse and three locations holding the ingredients — but many challenges must be faced along the way.",
+            "It's time to set out in search of the three ingredients and break the curse."
         ],
         "fase_1": [
             "The first destination is the Elven Forest, home to ancient beings of great power and longevity.",
@@ -48,118 +52,139 @@ HISTORIAS = {  # Textos das cenas de história por chave (ex: "intro", "fase_1",
         "fase_3": [
             "Deep within the witch's castle lies the dungeon, where creatures are held for dark potions and experiments.",
             "Brave the dangers inside and claim the third and final ingredient."
+       
         ],
-        "fase_4": [
-            "With all three ingredients gathered, the brothers climb the gloomy castle filled with exotic plants and alchemical artifacts.",
-            "The witch awaits for the decisive battle — and afterward, Radiance will offer the final choice: drink the elixir to live separate lives without powers, or stay bound in one body as part of the deity's pantheon."
+        "final": [
+            "With the final ingredient in hand, the siblings feel their goal is finally within reach.",
+            "The three ingredients shine as one. They reflect on the trials they overcame as each claims their own body for the first time."
+
         ],
     },
 }
 
-IMAGENS_POR_CENA = {  # Liga cada cena ao nome exato do arquivo de imagem
+
+IMAGENS_POR_CENA = {  # Arte padrão de cada cena (usada quando não há arte por trecho)
     "intro": "historia_intro.jpg",
     "fase_1": "floresta.jpg",
     "fase_2": "caverna.jpg",
     "fase_3": "masmorra.jpg",
     "fase_4": "castelo.jpg",
+    "final": "castelo.jpg",
 }
 
-_IMAGENS_HISTORIA = {}  # Cache de Surfaces carregadas por cena
+# assets/images/telas/
+ARTE_TELA_CHEIA = False 
+if ARTE_TELA_CHEIA:  # Desenhos de 320x180 (4x) ou 640x360 (2x) enchem a tela sem distorcer
+    ARTE_RECT = pygame.Rect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT)
+else:  # Desenhos de 400x225 (2x) ou 160x90 (5x) enchem a moldura sem distorcer
+    ARTE_RECT = pygame.Rect((SCREEN_WIDTH - 800) // 2, 28, 800, 450)
+CAIXA_RECT = pygame.Rect(60, 514, SCREEN_WIDTH - 120, 176)  # Caixa de diálogo, na base da tela
+PADDING_CAIXA = 30  # Espaço entre a borda da caixa e o texto
+TAMANHO_TEXTO = 26  # Tamanho da fonte do diálogo
+TAMANHO_NOME = 22  # Tamanho da fonte da etiqueta de nome
+VELOCIDADE_TEXTO = 45  # Caracteres por segundo no efeito de digitação
+DURACAO_TROCA_ARTE = 0.4  # Segundos para a nova arte aparecer por cima da anterior
+
+COR_DOURADO = (255, 230, 120)
+COR_FUNDO = (10, 10, 14)
 
 
-def _obter_fundo_historia(cena_chave):  # Carrega imagem apenas nas demais cenas; "intro" usa fundo preto
-    if cena_chave == "intro":  # Na introdução, não carrega imagem para manter a tela preta
-        _IMAGENS_HISTORIA["intro"] = None  # Garante que não fique nenhuma imagem salva no cache da intro
-        return None  # Faz tela_historia usar o fundo escuro/preto
+_ARTES = {}  # Cache por nome de arquivo (None = o arquivo não existe)
+_PASTAS_ARTE = (
+    os.path.join("assets", "imagem", "telas"),
+    os.path.join("assets", "images", "telas"),
+    os.path.join(".", "imagens", "telas"),
+)
 
-    if cena_chave in _IMAGENS_HISTORIA:  # Retorna do cache apenas se for uma Surface válida
-        cached = _IMAGENS_HISTORIA[cena_chave]
-        if cached is None or isinstance(cached, pygame.Surface):
-            return cached
-        del _IMAGENS_HISTORIA[cena_chave]  # Remove item inválido (ex.: str) do cache
 
-    nome_arquivo = IMAGENS_POR_CENA.get(cena_chave)
-    pastas_base = [  # Pastas onde as imagens das telas podem estar
-        os.path.join("assets", "imagem", "telas"),
-        os.path.join("assets", "images", "telas"),
-        os.path.join(".", "imagens", "telas"),
-    ]
+def _ajustar_arte(img):  # Coloca a imagem no tamanho da moldura
+    if img.get_width() <= ARTE_RECT.width // 2:  # Pixel art (até metade da moldura): amplia sem suavizar
+        return pygame.transform.scale(img, ARTE_RECT.size)
+    return pygame.transform.smoothscale(img, ARTE_RECT.size)  # Arte grande: reduz com suavização
 
-    nomes_candidatos = []
-    if nome_arquivo:
-        nomes_candidatos.append(nome_arquivo)
-    nomes_candidatos.extend([
-        f"historia_{cena_chave}.png",
-        f"historia_{cena_chave}.jpg",
-        f"historia_{cena_chave}.jpeg",
-        f"{cena_chave}.png",
-        f"{cena_chave}.jpg",
-        "historia.png",
-        "historia.jpg",
-    ])
 
-    for pasta in pastas_base:
-        for nome in nomes_candidatos:
-            caminho = os.path.join(pasta, nome)
+def _carregar_arte(nome_arquivo):  # Procura o arquivo nas pastas de telas e guarda no cache
+    if nome_arquivo not in _ARTES:
+        img = None
+        for pasta in _PASTAS_ARTE:
+            caminho = os.path.join(pasta, nome_arquivo)
             if os.path.exists(caminho):
                 try:
-                    img = pygame.image.load(caminho).convert()  # Carrega imagem como Surface
-                    img = pygame.transform.scale(img, (SCREEN_WIDTH, SCREEN_HEIGHT))  # Ajusta ao tamanho da tela (ex.: 1280x720)
-                    _IMAGENS_HISTORIA[cena_chave] = img  # Guarda Surface no cache
-                    return img
+                    img = _ajustar_arte(pygame.image.load(caminho).convert())
+                    break
                 except pygame.error:
                     pass
+        _ARTES[nome_arquivo] = img
+    return _ARTES[nome_arquivo]
 
-    _IMAGENS_HISTORIA[cena_chave] = None  # Marca que não há imagem disponível para essa cena
+
+def _arte_da_cena(cena_chave):  # Arte padrão da cena inteira
+    candidatos = [IMAGENS_POR_CENA.get(cena_chave)] + [
+        f"historia_{cena_chave}.png", f"historia_{cena_chave}.jpg", f"historia_{cena_chave}.jpeg",
+        f"{cena_chave}.png", f"{cena_chave}.jpg", "historia.png", "historia.jpg",
+    ]
+    for nome in candidatos:
+        if nome:
+            img = _carregar_arte(nome)
+            if img:
+                return img
     return None
 
 
-def _quebrar_texto(texto, fonte, largura_maxima):  # Divide um texto longo em várias linhas que cabem na tela
-    palavras = texto.split(" ")  # Separa o parágrafo por espaços
-    linhas_quebradas = []  # Lista final de linhas ajustadas
-    linha_atual = ""  # Linha sendo montada no momento
-
-    for palavra in palavras:  # Percorre cada palavra
-        teste = f"{linha_atual} {palavra}".strip() if linha_atual else palavra  # Testa adicionar a próxima palavra
-        if fonte.size(teste)[0] <= largura_maxima:  # Se couber na largura permitida
-            linha_atual = teste  # Mantém na linha atual
-        else:  # Se estourar a largura máxima
-            if linha_atual:  # Salva a linha que já estava pronta
-                linhas_quebradas.append(linha_atual)
-            linha_atual = palavra  # Começa nova linha com a palavra atual
-
-    if linha_atual:  # Adiciona a última linha restante
-        linhas_quebradas.append(linha_atual)
-
-    return linhas_quebradas  # Retorna lista de linhas prontas para desenhar
+def _arte_do_trecho(cena_chave, indice):  # A deste trecho, a mais recente antes dele, ou a da cena
+    for n in range(indice + 1, 0, -1):  # Trecho 1 = primeiro texto da cena
+        for extensao in (".png", ".jpg", ".jpeg"):
+            img = _carregar_arte(f"historia_{cena_chave}_t{n}{extensao}")
+            if img:
+                return img
+    return _arte_da_cena(cena_chave)
 
 
-def _preparar_linha_atual(game):  # Prepara contagem de palavras e cronômetro da linha atual
+# ---------------- Texto ----------------
+def _quebrar_texto(texto, fonte_, largura_maxima):  # Divide o texto em linhas que cabem na largura
+    linhas, atual = [], ""
+    for palavra in texto.split(" "):
+        teste = (atual + " " + palavra).strip()
+        if fonte_.size(teste)[0] <= largura_maxima or not atual:
+            atual = teste
+        else:
+            linhas.append(atual)
+            atual = palavra
+    linhas.append(atual)
+    return linhas
+
+
+def _entrada_atual(game):  # Devolve (nome, texto) do trecho atual
     linhas = getattr(game, "historia_linhas", [])
     idx = getattr(game, "historia_indice", 0)
-    if linhas and 0 <= idx < len(linhas):
-        total_palavras = len(linhas[idx].split())
-    else:
-        total_palavras = 0
-
-    game.historia_palavras_visiveis = 1 if total_palavras > 0 else 0  # Começa exibindo a 1ª palavra
-    game.historia_total_palavras = total_palavras  # Total de palavras da linha atual
-    game.historia_timer_palavra = 0.0  # Acumulador de tempo para próxima palavra
-    game.historia_timer_pos_linha = 0.0  # Tempo aguardando após a linha terminar antes de emendar na próxima
+    if not linhas or idx >= len(linhas):
+        return "", ""
+    entrada = linhas[idx]
+    if isinstance(entrada, dict):
+        return entrada.get("nome", ""), entrada.get("texto", "")
+    return "", entrada
 
 
-def abrir_historia(game, cena_chave, proximo_estado="jogo", fase_alvo=None):  # Prepara uma cena de história para ser exibida
+def _preparar_linha_atual(game):  # Recomeça o efeito de digitação para o trecho atual
+    game.historia_chars = 0.0  # Quantos caracteres já apareceram
+    game.historia_texto_linhas = None  # Linhas quebradas (calculadas no primeiro desenho)
+    game.historia_tempo_trecho = 0.0  # Para o triângulo piscando
+
+
+# ---------------- Fluxo ----------------
+def abrir_historia(game, cena_chave, proximo_estado="jogo", fase_alvo=None):  # Prepara uma cena para ser exibida
     idioma = getattr(game, "idioma", "pt")  # Pega idioma atual ou usa "pt"
-    linhas = HISTORIAS.get(idioma, HISTORIAS["pt"]).get(cena_chave, [])  # Busca parágrafos da cena
+    linhas = HISTORIAS.get(idioma, HISTORIAS["pt"]).get(cena_chave, [])  # Busca os trechos da cena
 
     game.historia_cena = cena_chave  # Identificador da cena atual
     game.historia_linhas = linhas  # Lista de trechos da história
     game.historia_indice = 0  # Começa no primeiro trecho
     game.historia_proximo_estado = proximo_estado  # Estado para onde ir ao terminar/pular
     game.historia_fase_alvo = fase_alvo  # Fase a carregar quando for para o jogo (se aplicável)
-    game.historia_intervalo_palavra = 0.14  # Segundos entre cada palavra (ritmo confortável de leitura)
-    game.historia_pausa_proxima = 1.6  # Pausa em segundos após a linha terminar antes de emendar na próxima
-    _preparar_linha_atual(game)  # Inicializa timers da primeira linha
+    game.historia_arte_atual = None  # A arte da cena aparece com a transição suave
+    game.historia_arte_anterior = None
+    game.historia_arte_fade = 1.0
+    _preparar_linha_atual(game)  # Inicializa a digitação do primeiro trecho
     game.estado = "historia"  # Muda o estado atual para a tela de história
 
 
@@ -178,129 +203,121 @@ def _concluir_historia(game):  # Avança para a próxima história em cadeia, pr
     game.estado = prox_estado  # Vai para a tela/estado seguinte
 
 
-def _avancar_ou_concluir(game):  # Avança para a próxima linha da cena ou encerra a cena se acabou
+def _avancar_ou_concluir(game):  # Avança para o próximo trecho da cena ou encerra a cena se acabou
     linhas = getattr(game, "historia_linhas", [])
     idx = getattr(game, "historia_indice", 0)
-    if idx + 1 < len(linhas):  # Ainda há próxima linha na cena
+    if idx + 1 < len(linhas):  # Ainda há próximo trecho na cena
         game.historia_indice += 1
         _preparar_linha_atual(game)
-    else:  # Terminou todas as linhas (ex.: as 5 linhas da intro)
+    else:  # Terminou todos os trechos
         _concluir_historia(game)
 
 
-def tela_historia(game):  # Renderiza e controla a cutscene de história com palavras surgindo e avanço automático
-    dt = game.clock.tick(FPS) / 1000.0  # Delta time em segundos para manter ritmo constante em qualquer FPS
-    mouse_pos = pygame.mouse.get_pos()  # Posição atual do mouse
-    cena_chave = getattr(game, "historia_cena", "intro")  # Cena de história atual
-    fundo = _obter_fundo_historia(cena_chave)  # Busca imagem de fundo da cena
+def _confirmar(game):  # ENTER / clique: completa o texto ou avança
+    _, texto = _entrada_atual(game)
+    if game.historia_chars < len(texto):
+        game.historia_chars = float(len(texto))  # Mostra o trecho inteiro de uma vez
+    else:
+        _avancar_ou_concluir(game)
 
-    if isinstance(fundo, pygame.Surface):  # Garante que fundo é uma Surface válida do Pygame
-        game.screen.blit(fundo, (0, 0))  # Desenha imagem de fundo da cutscene
-        veuzinho = pygame.Surface((SCREEN_WIDTH, SCREEN_HEIGHT), pygame.SRCALPHA)  # Camada escura suave para contraste
-        veuzinho.fill((0, 0, 0, 125))  # Mantém arte visível e texto fácil de ler
-        game.screen.blit(veuzinho, (0, 0))  # Aplica camada sobre o fundo
-    else:  # Se ainda não há imagem criada ou carregada
-        game.screen.fill((10, 10, 14))  # Fundo escuro para leitura confortável
 
-    linhas = getattr(game, "historia_linhas", [])  # Trechos da história atual
-    idx = getattr(game, "historia_indice", 0)  # Índice do trecho atual
+def _desenhar_arte(game, arte):  # Arte da cena (com transição suave) ou fundo liso
+    game.screen.fill(COR_FUNDO)
+    if not isinstance(arte, pygame.Surface):
+        return
+    if game.historia_arte_fade < 1.0:  # A nova arte aparece aos poucos sobre a anterior
+        anterior = getattr(game, "historia_arte_anterior", None)
+        if isinstance(anterior, pygame.Surface):
+            game.screen.blit(anterior, ARTE_RECT.topleft)
+        nova = arte.copy()
+        nova.set_alpha(int(255 * game.historia_arte_fade))
+        game.screen.blit(nova, ARTE_RECT.topleft)
+    else:
+        game.screen.blit(arte, ARTE_RECT.topleft)
+    if not ARTE_TELA_CHEIA:
+        pygame.draw.rect(game.screen, COR_DOURADO, ARTE_RECT.inflate(10, 10), 3)  # Moldura dourada
 
-    if not hasattr(game, "historia_palavras_visiveis"):
+
+def _desenhar_caixa(game, nome, texto):  # Caixa de diálogo: painel, nome, texto digitado e triângulo
+    painel = pygame.Surface(CAIXA_RECT.size, pygame.SRCALPHA)
+    painel.fill((10, 10, 25, 225))
+    game.screen.blit(painel, CAIXA_RECT.topleft)
+    pygame.draw.rect(game.screen, COR_DOURADO, CAIXA_RECT, 3)
+
+    if nome:  # Etiqueta com o nome de quem fala, sobre a borda de cima
+        img_nome = fonte("titulo", TAMANHO_NOME).render(nome, True, COR_DOURADO)
+        etiqueta = img_nome.get_rect(topleft=(CAIXA_RECT.x + 24, CAIXA_RECT.y - 22)).inflate(36, 18)
+        pygame.draw.rect(game.screen, (10, 10, 25), etiqueta)
+        pygame.draw.rect(game.screen, COR_DOURADO, etiqueta, 3)
+        game.screen.blit(img_nome, img_nome.get_rect(center=etiqueta.center))
+
+    f_texto = fonte("texto", TAMANHO_TEXTO)
+    if game.historia_texto_linhas is None:  # Quebra o texto inteiro uma vez, para as palavras não "pularem" de linha
+        game.historia_texto_linhas = _quebrar_texto(texto, f_texto, CAIXA_RECT.width - 2 * PADDING_CAIXA)
+    restante = int(game.historia_chars)
+    y = CAIXA_RECT.y + PADDING_CAIXA - 4
+    for linha in game.historia_texto_linhas:
+        parte = linha[:restante]
+        restante -= len(linha) + 1  # +1: o espaço que a quebra de linha consumiu
+        if parte:
+            game.screen.blit(f_texto.render(parte, True, (255, 255, 255)), (CAIXA_RECT.x + PADDING_CAIXA, y))
+        y += f_texto.get_linesize() + 6
+        if restante <= 0:
+            break
+
+    if game.historia_chars >= len(texto) and int(game.historia_tempo_trecho * 2) % 2 == 0:  # Triângulo piscando: pode apertar ENTER
+        cx, cy = CAIXA_RECT.right - 36, CAIXA_RECT.bottom - 26
+        pygame.draw.polygon(game.screen, COR_DOURADO, [(cx - 10, cy - 8), (cx + 10, cy - 8), (cx, cy + 6)])
+
+
+def tela_historia(game):  # Renderiza e controla a cena de história com caixa de diálogo
+    dt = min(game.clock.tick(FPS) / 1000.0, 0.1)  # Tempo do quadro (limitado para não "pular" texto)
+    if not hasattr(game, "historia_chars"):
         _preparar_linha_atual(game)
 
-    intervalo_palavra = getattr(game, "historia_intervalo_palavra", 0.14)  # Velocidade entre palavras
-    pausa_proxima = getattr(game, "historia_pausa_proxima", 1.6)  # Tempo de leitura antes de emendar na próxima linha
+    f_botao = fonte("texto", 22)
+    surf_pular = f_botao.render(tr(game, "pular_historia"), True, COR_DOURADO)
+    rect_pular = surf_pular.get_rect(topright=(SCREEN_WIDTH - 36, 24)).inflate(24, 12)  # pular
 
-    font_titulo = pygame.font.SysFont("arial", 30)  # Fonte do título da cena
-    titulo_texto = tr(game, "historia_titulo")  # Título traduzido via tr
-    surf_titulo = font_titulo.render(titulo_texto, True, (255, 255, 255))  # Renderiza título
-    game.screen.blit(surf_titulo, (SCREEN_WIDTH // 2 - surf_titulo.get_width() // 2, 80))  # Centraliza título
-
-    if linhas and idx < len(linhas):  # Se há trechos para mostrar
-        palavras_originais = linhas[idx].split()
-        total_palavras = len(palavras_originais)
-
-        # Atualiza aparição palavra por palavra e emenda automática na próxima linha
-        if game.historia_palavras_visiveis < total_palavras:
-            game.historia_timer_palavra += dt
-            while game.historia_timer_palavra >= intervalo_palavra and game.historia_palavras_visiveis < total_palavras:
-                game.historia_timer_palavra -= intervalo_palavra
-                game.historia_palavras_visiveis += 1
-        else:
-            game.historia_timer_pos_linha += dt
-            if game.historia_timer_pos_linha >= pausa_proxima:
-                _avancar_ou_concluir(game)
-                idx = getattr(game, "historia_indice", 0)
-                palavras_originais = linhas[idx].split() if idx < len(linhas) else []
-                total_palavras = len(palavras_originais)
-
-        if linhas and idx < len(linhas):
-            visiveis = min(getattr(game, "historia_palavras_visiveis", total_palavras), total_palavras)
-            texto_parcial = " ".join(palavras_originais[:visiveis])  # Monta apenas as palavras já reveladas
-            linhas_exibidas = _quebrar_texto(texto_parcial, game.font, SCREEN_WIDTH - 140)  # Quebra texto para caber na tela
-            altura_linha = game.font.get_linesize() + 4  # Espaçamento entre linhas
-            bloco_altura = len(linhas_exibidas) * altura_linha  # Altura total do bloco de texto
-            y_inicial = SCREEN_HEIGHT // 2 - bloco_altura // 2 - 20  # Centraliza verticalmente o bloco
-
-            for i, linha in enumerate(linhas_exibidas):  # Desenha cada linha centralizada
-                surf_texto = game.font.render(linha, True, (235, 235, 235))  # Renderiza linha
-                game.screen.blit(surf_texto, (SCREEN_WIDTH // 2 - surf_texto.get_width() // 2, y_inicial + i * altura_linha))  # Posiciona linha
-
-            contador = f"{idx + 1}/{len(linhas)}"  # Mostra em qual parte da história está (ex.: 1/5)
-            surf_cont = game.font.render(contador, True, (180, 180, 180))  # Renderiza contador
-            game.screen.blit(surf_cont, (SCREEN_WIDTH // 2 - surf_cont.get_width() // 2, y_inicial + bloco_altura + 25))  # Posiciona abaixo do texto
-    else:
-        _concluir_historia(game)  # Se não houver linhas, segue direto
-        pygame.display.flip()
-        return
-
-    # Botão de Pular no canto inferior direito (ótimo para apresentações rápidas)
-    rotulo_pular = tr(game, "pular_historia")  # Texto do botão pular via tr
-    surf_pular = game.font.render(rotulo_pular, True, (255, 230, 120))  # Renderiza botão pular
-    rect_pular = surf_pular.get_rect(bottomright=(SCREEN_WIDTH - 40, SCREEN_HEIGHT - 35)).inflate(24, 12)  # Área clicável
-
-    if rect_pular.collidepoint(mouse_pos):  # Destaca botão ao passar o mouse
-        pygame.draw.rect(game.screen, (255, 230, 120), rect_pular, 2)  # Desenha borda de hover
-
-    game.screen.blit(surf_pular, surf_pular.get_rect(center=rect_pular.center))  # Desenha texto do botão
-
-    # Dica simples na parte inferior esquerda
-    dica = tr(game, "dica_historia")  # Dica traduzida via tr
-    surf_dica = game.font.render(dica, True, (195, 195, 195))  # Renderiza dica
-    game.screen.blit(surf_dica, (40, SCREEN_HEIGHT - 28))  # Posiciona dica na base
-
-    for event in pygame.event.get():  # Processa eventos da tela de história
-        if event.type == pygame.QUIT:  # Fechar janela
-            game.running = False  # Encerra jogo
-
-        elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:  # Clique esquerdo
-            if rect_pular.collidepoint(event.pos):  # Clicou em Pular
-                if hasattr(game, "som_clique"):
-                    game.som_clique.play()  # Toca som de clique
-                _concluir_historia(game)  # Vai para próxima cena da cadeia ou para o jogo/fase
-                break
-            else:  # Clicou na tela: revela o resto da linha atual ou já avança para a próxima
-                if hasattr(game, "som_clique"):
-                    game.som_clique.play()
-                total_palavras = getattr(game, "historia_total_palavras", 0)
-                if getattr(game, "historia_palavras_visiveis", 0) < total_palavras:
-                    game.historia_palavras_visiveis = total_palavras
-                    game.historia_timer_pos_linha = 0.0
-                else:
-                    _avancar_ou_concluir(game)
-                    break
-
-        elif event.type == pygame.KEYDOWN:  # Teclas de atalho
-            if event.key in (pygame.K_RETURN, pygame.K_SPACE):  # ENTER ou ESPAÇO revela linha ou avança
-                total_palavras = getattr(game, "historia_total_palavras", 0)
-                if getattr(game, "historia_palavras_visiveis", 0) < total_palavras:
-                    game.historia_palavras_visiveis = total_palavras
-                    game.historia_timer_pos_linha = 0.0
-                else:
-                    _avancar_ou_concluir(game)
-                    break
-            elif event.key == pygame.K_ESCAPE:  # ESC também permite pular rápido na apresentação
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            game.running = False
+            return
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_ESCAPE:  # ESC encerra a cena
                 _concluir_historia(game)
-                break
+                return
+            if event.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE):
+                _confirmar(game)
+        elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            if rect_pular.collidepoint(event.pos):
+                game.som_clique.play()
+                _concluir_historia(game)
+                return
+            _confirmar(game)
+        if game.estado != "historia":
+            return
 
-    pygame.display.flip()  # Atualiza tela
+    # Arte do trecho atual, com transição quando muda
+    idx = getattr(game, "historia_indice", 0)
+    arte = _arte_do_trecho(getattr(game, "historia_cena", "intro"), idx)
+    if arte is not getattr(game, "historia_arte_atual", None):
+        game.historia_arte_anterior = getattr(game, "historia_arte_atual", None)
+        game.historia_arte_atual = arte
+        game.historia_arte_fade = 0.0
+    game.historia_arte_fade = min(1.0, getattr(game, "historia_arte_fade", 1.0) + dt / DURACAO_TROCA_ARTE)
+
+    nome, texto = _entrada_atual(game)
+    game.historia_tempo_trecho += dt
+    if game.historia_chars < len(texto):  # Efeito de digitação
+        game.historia_chars = min(float(len(texto)), game.historia_chars + VELOCIDADE_TEXTO * dt)
+
+    _desenhar_arte(game, arte)
+    _desenhar_caixa(game, nome, texto)
+
+    hover = rect_pular.collidepoint(pygame.mouse.get_pos())  # pular
+    pygame.draw.rect(game.screen, (10, 10, 25), rect_pular)
+    pygame.draw.rect(game.screen, (255, 255, 255) if hover else COR_DOURADO, rect_pular, 2)
+    game.screen.blit(surf_pular, surf_pular.get_rect(center=rect_pular.center))
+
+    pygame.display.flip()
