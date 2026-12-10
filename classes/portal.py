@@ -1,5 +1,6 @@
 import pygame
 from classes.sprite_sheet import load_image, draw_image_or_rect
+from levels.level_art import tema  # desenho do portal
 
 
 class Portal:
@@ -19,10 +20,5 @@ class Portal:
             draw_image_or_rect(screen, self.imagem, self.rect, (100, 220, 255))
             return
 
-        # Visual provisório: cinza apagado enquanto faltam itens, ciano brilhante quando libera
-        cor_borda = (80, 240, 255) if ativo else (110, 110, 130)
-        cor_centro = (200, 255, 255) if ativo else (60, 60, 75)
-
-        pygame.draw.rect(screen, cor_borda, self.rect, border_radius=20)
-        interno = self.rect.inflate(-12, -12)
-        pygame.draw.rect(screen, cor_centro, interno, border_radius=14)
+        # portal girando: apagado enquanto faltam itens, colorido quando libera (levels/level_art.py)
+        tema.draw_portal(screen, self, ativo)
