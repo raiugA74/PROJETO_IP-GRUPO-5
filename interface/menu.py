@@ -4,6 +4,8 @@ import random
 import json
 import os
 from interface import story
+from interface.fontes import fonte  # Fontes centralizadas (interface/fontes.py)
+from interface.idiomas import tr  # Textos traduzidos (pt / en)
 
 from constants import SCREEN_WIDTH, FPS  # Largura da tela e taxa de quadros por segundo
 from interface.save_manager import salvar_jogo, carregar_jogo  # Funções de salvar e carregar progresso
@@ -105,31 +107,31 @@ def tela_opcoes(game):  # Renderiza e controla a tela de opções
     mouse_pos = pygame.mouse.get_pos()  # Posição atual do mouse
     game.screen.blit(game.opções_image, (0, 0))  # Desenha fundo da tela de opções
 
-    font_titulo = pygame.font.SysFont("arial", 30)  # Fonte para títulos e itens do menu de opções
-    text_surface = font_titulo.render("Opções do Jogo", True, (255, 255, 255))  # Texto do título
-    text_som = font_titulo.render("som", True, (255, 255, 255))  # Texto da opção "som"
-    text_controle = font_titulo.render("controle", True, (255, 255, 255))  # Texto da opção "controle"
+    font_titulo = fonte("titulo", 30)  # Fonte para títulos e itens do menu de opções
+    text_surface = font_titulo.render(tr(game, "opcoes_titulo"), True, (255, 255, 255))  # Texto do título
+    text_som = font_titulo.render(tr(game, "som"), True, (255, 255, 255))  # Texto da opção "Som"
+    text_controle = font_titulo.render(tr(game, "controle"), True, (255, 255, 255))  # Texto da opção "Controle"
 
     game.screen.blit(text_surface, (SCREEN_WIDTH // 2 - text_surface.get_width() // 2, 100))  # Centraliza título em X
     game.screen.blit(text_som, (SCREEN_WIDTH // 2 - text_som.get_width() // 2, 150))  # Centraliza opção "som"
     game.screen.blit(text_controle, (SCREEN_WIDTH // 2 - text_controle.get_width() // 2, 200))  # Centraliza opção "controle"
 
-    rect_som = pygame.Rect(SCREEN_WIDTH // 2 - 40, 155, 80, 30)  # Área clicável de "som"
-    rect_controle = pygame.Rect(SCREEN_WIDTH // 2 - 50, 205, 100, 30)  # Área clicável de "controle"
+    rect_som = text_som.get_rect(midtop=(SCREEN_WIDTH // 2, 150)).inflate(40, 0)  # Área clicável de "Som" (acompanha a largura do texto)
+    rect_controle = text_controle.get_rect(midtop=(SCREEN_WIDTH // 2, 200)).inflate(40, 0)  # Área clicável de "Controle"
 
     botoes_opcoes = [rect_som, rect_controle]  # Lista base de botões da tela
     rect_menu = None  # Área de voltar ao menu (só existe se veio do jogo)
     rect_reiniciar = None  # Área de reiniciar (só existe se veio do jogo)
 
     if game.estado_anterior == "jogo":  # Mostra opções extras quando aberto durante uma partida
-        text_menu = font_titulo.render("menu", True, (255, 255, 255))  # Texto "menu"
+        text_menu = font_titulo.render(tr(game, "menu"), True, (255, 255, 255))  # Texto "Menu"
         game.screen.blit(text_menu, (SCREEN_WIDTH // 2 - text_menu.get_width() // 2, 250))  # Desenha "menu" centralizado
-        rect_menu = pygame.Rect(SCREEN_WIDTH // 2 - 40, 255, 80, 30)  # Área clicável de "menu"
+        rect_menu = text_menu.get_rect(midtop=(SCREEN_WIDTH // 2, 250)).inflate(40, 0)  # Área clicável de "Menu"
         botoes_opcoes.append(rect_menu)  # Adiciona botão "menu" à lista
 
-        text_reiniciar = font_titulo.render("reiniciar", True, (255, 255, 255))  # Texto "reiniciar"
+        text_reiniciar = font_titulo.render(tr(game, "reiniciar"), True, (255, 255, 255))  # Texto "Reiniciar"
         game.screen.blit(text_reiniciar, (SCREEN_WIDTH // 2 - text_reiniciar.get_width() // 2, 300))  # Desenha "reiniciar" centralizado
-        rect_reiniciar = pygame.Rect(SCREEN_WIDTH // 2 - 60, 305, 120, 30)  # Área clicável de "reiniciar"
+        rect_reiniciar = text_reiniciar.get_rect(midtop=(SCREEN_WIDTH // 2, 300)).inflate(40, 0)  # Área clicável de "Reiniciar"
         botoes_opcoes.append(rect_reiniciar)  # Adiciona botão "reiniciar" à lista
 
     if game.botao_pressionado is not None and pygame.mouse.get_pressed()[0]:  # Efeito visual enquanto segura clique
@@ -174,8 +176,8 @@ def tela_som(game):  # Renderiza e controla configurações de áudio
     mouse_pos = pygame.mouse.get_pos()  # Posição atual do mouse
     game.screen.fill((0, 0, 0))  # Preenche fundo com preto
 
-    font_titulo = pygame.font.SysFont("arial", 30)  # Fonte do título
-    text_som = font_titulo.render("Som", True, (255, 255, 255))  # Renderiza título "Som"
+    font_titulo = fonte("titulo", 30)  # Fonte do título
+    text_som = font_titulo.render(tr(game, "som_titulo"), True, (255, 255, 255))  # Renderiza título "Som"
     game.screen.blit(text_som, (SCREEN_WIDTH // 2 - text_som.get_width() // 2, 100))  # Centraliza título
 
     # 1. Botão de Mudo (mostra OFF quando normal, ON quando mutado)
@@ -308,8 +310,8 @@ def tela_controle(game):  # Renderiza e controla a tela de configuração de tec
     else:  # Caso contrário
         game.screen.fill((15, 15, 20))  # Preenche fundo escuro padrão
 
-    font_titulo = pygame.font.SysFont("arial", 30)  # Fonte do título
-    titulo = font_titulo.render("Controle", True, (255, 255, 255))  # Renderiza título "Controle"
+    font_titulo = fonte("titulo", 30)  # Fonte do título
+    titulo = font_titulo.render(tr(game, "controle_titulo"), True, (255, 255, 255))  # Renderiza título "Controle"
     game.screen.blit(titulo, (SCREEN_WIDTH // 2 - titulo.get_width() // 2, 70))  # Centraliza título
 
     acoes = [  # Lista de ações configuráveis: (chave_interna, texto_exibido)
@@ -389,9 +391,9 @@ def tela_controle(game):  # Renderiza e controla a tela de configuração de tec
 # para tela de game over com opções de continuar ou voltar ao menu
 def tela_game_over(game):  # Renderiza e controla a tela de Game Over
     game.screen.fill((0, 0, 0))  # Fundo preto
-    font_titulo = pygame.font.SysFont("palatinolinotype", 30)  # Fonte do título
-    t1 = font_titulo.render("Fim de Jogo", True, (255, 255, 255))  # Texto principal "Game Over"
-    t2 = game.font.render("ENTER: Tentar de novo   |   ESC: Menu", True, (200, 200, 200))  # Instruções de teclas
+    font_titulo = fonte("titulo", 30)  # Fonte do título
+    t1 = font_titulo.render(tr(game, "game_over"), True, (255, 255, 255))  # Texto principal "Fim de Jogo"
+    t2 = game.font.render(tr(game, "dica_game_over"), True, (200, 200, 200))  # Instruções de teclas
     game.screen.blit(t1, (SCREEN_WIDTH // 2 - t1.get_width() // 2, 250))  # Centraliza "Game Over"
     game.screen.blit(t2, (SCREEN_WIDTH // 2 - t2.get_width() // 2, 310))  # Centraliza instruções
 
