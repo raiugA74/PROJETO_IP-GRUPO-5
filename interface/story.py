@@ -9,72 +9,49 @@ from interface.idiomas import tr  # Função de tradução
 HISTORIAS = {  # texto de cada cena
     "pt": {
         "intro": [  # introdução 
-            "Há muito tempo atrás, uma bruxa teve a visão de que dois irmãos nasceriam na Cidade da Luz e Sombra e a levariam à ruína.",
+            "Há muito tempo atrás, uma Bruxa teve a visão de que dois irmãos nasceriam na Cidade da Luz e Sombra e a levariam à ruína.",
             "Para impedir esse destino, ela os amaldiçoou no nascimento, condenando suas almas a dividirem o mesmo corpo.",
-            "Quinze anos depois, uma Divindade surge em sonhos e concede a eles os poderes da luz e da escuridão.",
+            "Quinze anos depois, uma Divindade surge em sonhos e concede a eles os poderes da Luz e da Sombra.",
             "A Divindade revela a fórmula de uma poção capaz de quebrar a maldição e três locais com os ingredientes — mas é preciso enfrentar muitos desafios no caminho.",
             "Chegou a hora de partir em busca dos três ingredientes e quebrar a maldição."
         ],
         "fase_1": [  # primeira fase. a imagem será a da floresta mesmo. de igual forma pra 2 e 3
             "O primeiro destino é a Floresta dos Elfos, lar de seres ancestrais de grande poder e longevidade.",
-            "A mata está tomada por um clima sombrio causado pela bruxa — encontre o primeiro ingrediente antes que a floresta caia em ruínas."
+            "A mata está tomada por um clima sombrio causado pela Bruxa — encontre o primeiro ingrediente antes que a floresta caia em ruínas."
         ],
         "fase_2": [  
             "O próximo caminho leva à Caverna dos Anões, mestres da forja e da mineração.",
-            "O lugar está vazio: os anões fugiram quando a magia da bruxa abriu uma fenda profunda para uma masmorra. Recupere o segundo ingrediente."
+            "O lugar está vazio: os anões fugiram quando a magia da Bruxa abriu uma fenda profunda para uma masmorra. Recupere o segundo ingrediente."
         ],
         "fase_3": [  
-            "Nas entranhas do castelo da bruxa fica a masmorra, onde criaturas são presas para experimentos e poções sombrias.",
+            "Nas entranhas do castelo da Bruxa fica a masmorra, onde criaturas são presas para experimentos e poções sombrias.",
             "Enfrente os perigos deste lugar e garanta o terceiro e último ingrediente da poção."
 
         ],
         "final": [  # trecho final
             "Com o terceiro ingrediente em mãos, os irmãos sentem que finalmente chegaram no objetivo.",
-            "Os três ingredientes brilham juntos. Eles parecem refletir os desafios que passaram, enquanto cada um assume seu próprio corpo pela primeira vez."
+            "Os três ingredientes brilham juntos. Eles parecem refletir os desafios que passaram.",
+            "Agora cada um consegue reassumir seu corpo novamente!",
+            "Mas, de alguma forma, a Bruxa retornou. Pretende destruir os irmãos de uma vez por todas.",
+            "Os dois, a partir do dom da Luz e Sombra, batalham poderosamente contra a forte Bruxa.",
+            "Era impossível suportar o infinito poder que havia naqueles irmãos. Eram muito poderosos!",
+            "A Bruxa desapareceu para sempre e os dois irmãos finalmente se sentiram livres. "
         ],
     },
-    "en": {
-        "intro": [
-            "A long time ago, a witch foresaw that two brothers born in the City of Light would bring her ruin.",
-            "To stop that fate, she cursed them at birth, binding their souls to share a single body.",
-            "Fifteen years later, a Deity appears in their dreams and grants them the powers of light and darkness.",
-            "The Deity reveals a potion formula that can break the curse and three locations holding the ingredients — but many challenges must be faced along the way.",
-            "It's time to set out in search of the three ingredients and break the curse."
-        ],
-        "fase_1": [
-            "The first destination is the Elven Forest, home to ancient beings of great power and longevity.",
-            "A dark atmosphere from the witch now hangs over the woods — claim the first ingredient before the forest falls into ruin."
-        ],
-        "fase_2": [
-            "The next path leads to the Dwarven Cave, land of master smiths and miners.",
-            "It stands deserted: the dwarves fled after the witch's magic tore open a deep rift leading to a dungeon. Retrieve the second ingredient."
-        ],
-        "fase_3": [
-            "Deep within the witch's castle lies the dungeon, where creatures are held for dark potions and experiments.",
-            "Brave the dangers inside and claim the third and final ingredient."
-       
-        ],
-        "final": [
-            "With the final ingredient in hand, the siblings feel their goal is finally within reach.",
-            "The three ingredients shine as one. They reflect on the trials they overcame as each claims their own body for the first time."
 
-        ],
-    },
 }
 
 
-IMAGENS_POR_CENA = {  # Arte padrão de cada cena (usada quando não há arte por trecho)
+IMAGENS_POR_CENA = {  # quando não tiver outra cena
     "intro": "historia_intro.jpg",
     "fase_1": "floresta.jpg",
     "fase_2": "caverna.jpg",
     "fase_3": "masmorra.jpg",
-    "fase_4": "castelo.jpg",
     "final": "castelo.jpg",
 }
 
-# assets/images/telas/
 ARTE_TELA_CHEIA = False 
-if ARTE_TELA_CHEIA:  # Desenhos de 320x180 (4x) ou 640x360 (2x) enchem a tela sem distorcer
+if ARTE_TELA_CHEIA:  
     ARTE_RECT = pygame.Rect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT)
 else:  # Desenhos de 400x225 (2x) ou 160x90 (5x) enchem a moldura sem distorcer
     ARTE_RECT = pygame.Rect((SCREEN_WIDTH - 800) // 2, 28, 800, 450)
