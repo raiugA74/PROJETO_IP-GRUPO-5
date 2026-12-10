@@ -90,6 +90,7 @@ def tela_menu(game):  # Renderiza e controla a tela inicial do menu
             pos = event.pos  # Posição do mouse ao soltar
             if game.botao_pressionado is not None and game.botao_pressionado.collidepoint(pos):  # Confirma que soltou no mesmo botão
                 if game.botao_pressionado == game.rect_novo_jogo:  # Botão "Novo Jogo"
+                    game.reiniciar_partida(fase=1)  # zerar cronometro, vidas e etc
                     story.abrir_historia(game, "intro", proximo_estado="jogo", fase_alvo=1)
                 elif game.botao_pressionado == game.rect_continuar:  # Botão "Continuar"
                     carregar_jogo(game)  # Carrega jogo salvo
@@ -174,7 +175,7 @@ def tela_opcoes(game):  # Renderiza e controla a tela de opções
 
 def tela_som(game):  # Renderiza e controla configurações de áudio
     mouse_pos = pygame.mouse.get_pos()  # Posição atual do mouse
-    game.screen.fill((0, 0, 0))  # Preenche fundo com preto
+    game.screen.blit(game.som_image, (0, 0)) 
 
     font_titulo = fonte("titulo", 30)  # Fonte do título
     text_som = font_titulo.render(tr(game, "som_titulo"), True, (255, 255, 255))  # Renderiza título "Som"
@@ -318,7 +319,7 @@ def tela_controle(game):  # Renderiza e controla a tela de configuração de tec
         ("tras", "Andar para trás"),  # Ação de recuar
         ("frente", "Andar para frente"),  # Ação de avançar
         ("pular", "Pular"),  # Ação de pulo
-        ("tema", "Alternar tema (Claro/Escuro)"),  # Ação de trocar tema visual
+        ("tema", "Alternar Mundo (Luz/Sombra)"),  # Ação de trocar tema visual
     ]
 
     botoes_escolher = {}  # Dicionário que guarda o rect do botão "Escolher" de cada ação
@@ -390,7 +391,7 @@ def tela_controle(game):  # Renderiza e controla a tela de configuração de tec
 
 # para tela de game over com opções de continuar ou voltar ao menu
 def tela_game_over(game):  # Renderiza e controla a tela de Game Over
-    game.screen.fill((0, 0, 0))  # Fundo preto
+    game.screen.fill((15, 15, 30))  # Fundo Game Over
     font_titulo = fonte("titulo", 30)  # Fonte do título
     t1 = font_titulo.render(tr(game, "game_over"), True, (255, 255, 255))  # Texto principal "Fim de Jogo"
     t2 = game.font.render(tr(game, "dica_game_over"), True, (200, 200, 200))  # Instruções de teclas

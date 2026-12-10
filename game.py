@@ -19,6 +19,7 @@ from interface import menu  # Módulo das telas de menu, opções, som, controle
 from interface import telas # tela final de vitória
 from interface.save_manager import salvar_jogo  # Função para salvar o progresso do jogo
 from interface import story  # Módulo da tela de história e narrativa do jogo
+from interface.imagens import carregar_fundo  # Fundos das telas ajustados sem distorcer
 
 
 def bind_pressionado(bind, keys=None, mouse_pressed=None, evento=None):  # Verifica se uma ação (tecla/mouse) foi ativada
@@ -73,10 +74,10 @@ class Game:  # Classe principal que gerencia o jogo e seus estados
         self.scoreboard = Scoreboard()                # placar com a contagem por tipo
 
         self.estado = "menu"  # menu do jogo
-        self.menu_image = pygame.image.load("assets/images/telas/menu.png")          # carrega a imagem do menu
-        self.opções_image = pygame.image.load("assets/images/telas/opções.png")      # carrega a imagem da tela de opções
-        self.controle_image = pygame.image.load("assets/images/telas/controle.png")  # carrega a imagem da tela de controle
-        self.som_image = pygame.image.load("assets/images/telas/som.png")            # carrega a imagem da tela de som
+        self.menu_image = carregar_fundo("assets/images/telas/menu.png")          # carrega a imagem do menu
+        self.opções_image = carregar_fundo("assets/images/telas/opções.png")      # carrega a imagem da tela de opções
+        self.controle_image = carregar_fundo("assets/images/telas/controle.png")  # carrega a imagem da tela de controle
+        self.som_image = carregar_fundo("assets/images/telas/som.png")            # carrega a imagem da tela de som
 
         # retângulos dos botões do menu (posição e tamanho)
         self.rect_novo_jogo = pygame.Rect(550, 505, 181, 37)  # Área clicável de Novo Jogo
