@@ -4,12 +4,12 @@ Projeto de Introdução à Programação, CIn/UFPE, Grupo 5.
 
 ## Quem fez o jogo
 
-* Luiz Henrique, `< login >`
-* Lucas Monterasso, `<lma11>`
-* Lucas Aguiar, `< lals >`
+* Luiz Henrique, `<lhso2>`
+* Lucas Monteraso, `<lma11>`
+* Lucas Aguiar, `<lals>`
 * Luís Felipe, `<lfbps>`
-* Kaike, `<ksa2>`
-* Juan Henrique dos Santos, `jhs`
+* Kaike Silva, `<ksa2>`
+* Juan Henrique, `<jhs>`
 * Tiago Cardoso, `<tac3>`
 
 ---
@@ -149,20 +149,23 @@ levels/
 └── level_art.py   # desenho dos fundos, tiles e contornos da penumbra
 ```
 
-### Telas, áudio, save e configurações (raiz do projeto)
+### Telas, áudio, save e configurações (raiz do projeto, `interface/` e `audio/`)
 
 ```text
-├── main.py          # ponto de entrada: cria o Game e roda
-├── game.py          # classe Game: loop principal e estados do jogo
-├── constants.py     # tamanhos, cores, física e duração dos efeitos
-├── menu.py          # menu, opções, som, controles e game over
-├── telas.py         # tela de vitória
-├── story.py         # telas de história
-├── idiomas.py       # textos em português e inglês
-├── audio.py         # sons e música
-├── save_manager.py  # salvar e carregar o progresso
+├── main.py               # ponto de entrada: cria o Game e roda
+├── game.py               # classe Game: loop principal e estados do jogo
+├── constants.py          # tamanhos, cores, física e duração dos efeitos
+├── interface/
+│   ├── menu.py           # menu, opções, som, controles e game over
+│   ├── telas.py          # tela de vitória
+│   ├── story.py          # telas de história
+│   ├── idiomas.py        # textos em português e inglês
+│   ├── fontes.py         # fontes usadas nas telas de história
+│   └── save_manager.py   # salvar e carregar o progresso
+├── audio/
+│   └── audio_manager.py  # sons e música
 └── save/
-    └── controles.json   # teclas escolhidas pelo jogador (criado pelo jogo)
+    └── controles.json    # teclas escolhidas pelo jogador (criado pelo jogo)
 ```
 
 ---
@@ -190,7 +193,7 @@ levels/
 | Integrante | Área | O que fez |
 | :--- | :--- | :--- |
 | Luiz Henrique | Núcleo e integração | O loop principal e os estados do `Game`, a troca de mundo e a integração de todos os módulos. |
-| Lucas Monterasso | Jogador | Física, gravidade, pulo com altura variável, colisão com plataformas e vidas. |
+| Lucas Monteraso | Jogador | Física, gravidade, pulo com altura variável, colisão com plataformas e vidas. |
 | Luís Felipe | Coletáveis e placar | Os cristais, o pó de penumbra, o escudo e a vida extra, a detecção de coleta e o placar. |
 | Lucas Aguiar | Fases | A classe `Level`, o `levels/data.py`, as plataformas e o desenho dos mapas. |
 | Kaike | Inimigos e obstáculos | A patrulha dos guardas, os espinhos, rios e fossos, e o que aparece em cada mundo. |
