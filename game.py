@@ -49,7 +49,10 @@ def bind_pressionado(bind, keys=None, mouse_pressed=None, evento=None):  # Verif
 class Game:  # Classe principal que gerencia o jogo e seus estados
     def __init__(self):  # Inicializa recursos, entidades e estados iniciais
         pygame.init()  # liga o PyGame e inicia o jogo
-        self.screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))  # cria a janela
+        self.screen = pygame.display.set_mode(
+            (SCREEN_WIDTH, SCREEN_HEIGHT),
+            pygame.SCALED | pygame.FULLSCREEN
+        )  # tela cheia, mantendo a resolução interna 1280x720
         pygame.display.set_caption(WINDOW_TITLE)  # define o título da janela
         self.clock = pygame.time.Clock()  # controla a velocidade do jogo
 
