@@ -79,7 +79,7 @@ def get_level_1():
         DarkCrystal(2833, 166),      # copa final (y = 200 - 34)
 
         # Utilitários estratégicos:
-        PenumbraDust(560, 636),      # chão inicial, entre os espinhos, ajuda a enxergar a 1ª subida
+        PenumbraDust(560, 620),      # chão inicial, entre os espinhos, ajuda a enxergar a 1ª subida
         ExtraLife(2315, 506),        # vida extra na chegada à base da Grande Árvore (recupera pós-rio)
         Shield(2385, 506),           # escudo na borda da base da Grande Árvore (protege contra o guarda e espinhos da raiz)
     ]
