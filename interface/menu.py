@@ -319,7 +319,7 @@ def tela_controle(game):  # Renderiza e controla a tela de configuração de tec
         ("tras", "Andar para trás"),  # Ação de recuar
         ("frente", "Andar para frente"),  # Ação de avançar
         ("pular", "Pular"),  # Ação de pulo
-        ("tema", "Alternar Mundo (Luz/Sombra)"),  # Ação de trocar tema visual
+        ("tema", "Alternar Mundo"),  # Ação de trocar tema visual
     ]
 
     botoes_escolher = {}  # Dicionário que guarda o rect do botão "Escolher" de cada ação
