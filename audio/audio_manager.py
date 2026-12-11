@@ -12,7 +12,7 @@ SONS = {
 }
 # volume de cada som em relação ao volume geral (quem não está aqui usa 1.0)
 FORCA_SONS = {
-    "coletar": 0.18,   # o arquivo é bem forte, então fica bem baixo
+    "coletar": 0.10,   # o arquivo é bem forte, então fica bem baixo
     "pulo": 0.4,       # toca toda hora, então fica baixinho
     "morte": 0.6,
 }
@@ -21,11 +21,11 @@ PASTA_MUSICAS = "assets/music/"
 
 # número da fase : (música de fundo, volume dela). Toca em loop. Fase sem música aqui fica em silêncio.
 MUSICAS = {
-    1: ("fase1.wav", 1.0),
-    2: ("fase2.wav", 0.5),   # som ambiente da caverna: bem baixinho
-    3: ("fase3.wav", 0.5),   # som ambiente da masmorra: bem baixinho
+    1: ("fase1.wav", 0.3),
+    2: ("fase2.wav", 0.6),   # som ambiente da caverna: bem baixinho
+    3: ("fase3.wav", 1.0),   # som ambiente da masmorra: bem baixinho
 }
-VOLUME_MUSICA = 0.3   # a música fica bem mais baixa que os efeitos
+VOLUME_MUSICA = 1.0  # a música fica bem mais baixa que os efeitos
 
 
 class AudioManager:
