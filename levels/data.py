@@ -9,6 +9,9 @@ from classes.collectible import LightCrystal, DarkCrystal, PenumbraDust, ExtraLi
 from classes.portal import Portal
 
 
+# =============================================================================
+# FASE 1: FLORESTA DOS ELFOS I
+# =============================================================================
 def get_level_1():
     ground_height = 60
     ground_y = SCREEN_HEIGHT - ground_height  # y = 660 (solo da floresta)
@@ -114,7 +117,7 @@ def get_level_1():
     portal = Portal(2905, 200 - 64)
 
     return {
-        "name": "Floresta dos Elfos",
+        "name": "Floresta dos Elfos I",
         "player_spawn": player_spawn,
         "platforms": platforms,
         "collectibles": collectibles,
@@ -123,8 +126,113 @@ def get_level_1():
     }
 
 
+# =============================================================================
+# FASE 2: FLORESTA DOS ELFOS II — RAÍZES SOMBRIAS
+# =============================================================================
 def get_level_2():
-    """Fase 2: Caverna dos Anões — poço inicial, rio subterrâneo em 2 andares e ponte do guarda."""
+    """Floresta dos Elfos II: rio mais longo, plataformas menores e troca contínua."""
+    ground_height = 60
+    ground_y = SCREEN_HEIGHT - ground_height  # y = 660 (solo da floresta)
+
+    # Nasce no canto esquerdo da floresta fechada
+    player_spawn = (80, ground_y - PLAYER_SIZE)
+
+    platforms = [
+        # --- CHÃO PRINCIPAL ---
+        Platform(0, ground_y, LEVEL_WIDTH, ground_height, world=None),
+
+        # =====================================================================
+        # ATO 1: SUBIDA DAS RAÍZES RETORCIDAS
+        # =====================================================================
+        Platform(210, 565, 110, 28, world=WORLD_LIGHT),    # 1º galho (Luz)
+        Platform(380, 475, 110, 28, world=WORLD_SHADOW),   # 2º galho (Sombra)
+        Platform(555, 385, 110, 28, world=WORLD_LIGHT),    # 3º galho alto (Luz)
+        Platform(730, 460, 110, 28, world=WORLD_SHADOW),   # 4º galho de descida (Sombra)
+        Platform(905, 515, 145, 145, world=None),          # Tronco neutro antes do rio
+
+        # =====================================================================
+        # ATO 2: RIO DA NÉVOA (1100px de travessia alternando Luz e Sombra)
+        # =====================================================================
+        Platform(1110, 430, 110, 28, world=WORLD_LIGHT),   # 1º galho sobre o rio (Luz)
+        Platform(1285, 355, 115, 28, world=WORLD_SHADOW),  # 2º galho (Sombra - com espinho)
+        Platform(1465, 440, 110, 28, world=WORLD_LIGHT),   # 3º galho (Luz)
+        Platform(1640, 355, 115, 28, world=WORLD_SHADOW),  # 4º galho (Sombra - com espinho)
+        Platform(1820, 430, 110, 28, world=WORLD_LIGHT),   # 5º galho (Luz)
+        Platform(1995, 365, 110, 28, world=WORLD_SHADOW),  # 6º galho de saída (Sombra)
+
+        # =====================================================================
+        # ATO 3: CLAREIRA DO PORTAL ANTIGO
+        # =====================================================================
+        Platform(2150, 480, 130, 180, world=None),         # Base neutra pós-rio (ponto de recuperação)
+        Platform(2335, 395, 115, 28, world=WORLD_LIGHT),   # Degrau de subida 1 (Luz)
+        Platform(2515, 315, 115, 28, world=WORLD_SHADOW),  # Degrau de subida 2 (Sombra)
+        Platform(2700, 230, 260, 32, world=WORLD_LIGHT),   # Copa final do portal (Luz)
+    ]
+
+    collectibles = [
+        # Fórmula: x = esquerda da plataforma + metade da largura - 12 | y = topo - 34
+
+        # --- ATO 1: RAÍZES RETORCIDAS ---
+        LightCrystal(253, 531),      # 1º galho (Luz)
+        DarkCrystal(423, 441),       # 2º galho (Sombra)
+        LightCrystal(598, 351),      # 3º galho alto (Luz)
+        DarkCrystal(773, 426),       # 4º galho (Sombra)
+        PenumbraDust(965, 481),      # tronco neutro antes do rio (ajuda a ler o início da travessia)
+
+        # --- ATO 2: RIO DA NÉVOA ---
+        LightCrystal(1153, 396),     # 1º galho do rio (Luz)
+        DarkCrystal(1330, 321),      # 2º galho do rio (Sombra)
+        LightCrystal(1508, 406),     # 3º galho do rio (Luz)
+        DarkCrystal(1685, 321),      # 4º galho do rio (Sombra)
+        LightCrystal(1863, 396),     # 5º galho do rio (Luz)
+        DarkCrystal(2038, 331),      # 6º galho do rio (Sombra)
+
+        # --- ATO 3: CLAREIRA DO PORTAL ANTIGO ---
+        ExtraLife(2175, 446),        # vida extra pós-rio
+        Shield(2245, 446),           # escudo para a subida final
+        LightCrystal(2380, 361),     # degrau 1 (Luz)
+        DarkCrystal(2560, 281),      # degrau 2 (Sombra)
+        LightCrystal(2770, 196),     # copa final (Luz)
+    ]
+
+    enemies = [
+        # --- ATO 1: ESPINHOS E GUARDAS NO SOLO ---
+        Hazard(430, ground_y - 20, 50, 20, world=WORLD_LIGHT),
+        Hazard(640, ground_y - 20, 50, 20, world=WORLD_SHADOW),
+        Enemy(350, ground_y - ENEMY_SIZE, 250, 880, world=WORLD_LIGHT, speed=2),
+        Enemy(680, ground_y - ENEMY_SIZE, 250, 880, world=WORLD_SHADOW, speed=3),
+
+        # --- ATO 2: RIO DA NÉVOA (mortal nos dois mundos) ---
+        River(1050, ground_y - 20, 1100, 20),
+        Hazard(1375, 355 - 20, 25, 20, world=WORLD_SHADOW),  # espinho na ponta do 2º galho
+        Hazard(1730, 355 - 20, 25, 20, world=WORLD_SHADOW),  # espinho na ponta do 4º galho
+
+        # --- ATO 3: DEFESA DA CLAREIRA FINAL ---
+        Hazard(2450, ground_y - 20, 60, 20, world=WORLD_LIGHT),
+        Hazard(2690, ground_y - 20, 60, 20, world=WORLD_SHADOW),
+        Enemy(2400, ground_y - ENEMY_SIZE, 2300, 2950, world=WORLD_SHADOW, speed=3),
+        # Guarda da copa final (sem invadir o portal em x = 2890)
+        Enemy(2750, 230 - ENEMY_SIZE, 2720, 2860, world=WORLD_LIGHT, speed=1),
+    ]
+
+    # Portal no canto direito da Copa Final (topo em y = 230 -> 230 - 64 = 166)
+    portal = Portal(2890, 230 - 64)
+
+    return {
+        "name": "Floresta dos Elfos II",
+        "player_spawn": player_spawn,
+        "platforms": platforms,
+        "collectibles": collectibles,
+        "enemies": enemies,
+        "portal": portal,
+    }
+
+
+# =============================================================================
+# FASE 3: CAVERNA DOS ANÕES I
+# =============================================================================
+def get_level_3():
+    """Caverna dos Anões I: poço inicial, rio subterrâneo em 2 andares e ponte do guarda."""
     ground_height = 60
     ground_y = SCREEN_HEIGHT - ground_height  # y = 660 (solo da caverna)
 
@@ -243,7 +351,7 @@ def get_level_2():
     portal = Portal(2915, 195 - 64)
 
     return {
-        "name": "Caverna dos Anões",
+        "name": "Caverna dos Anões I",
         "player_spawn": player_spawn,
         "platforms": platforms,
         "collectibles": collectibles,
@@ -253,10 +361,123 @@ def get_level_2():
 
 
 # =============================================================================
-# FASE 3 (MASMORRA) — MODO DIFÍCIL: PLATAFORMAS ESTREITAS, ESPINHOS AÉREOS E GUARDAS VELOZES
+# FASE 4: CAVERNA DOS ANÕES II — TÚNEIS DA FORJA (DESAFIOS VARIADOS)
 # =============================================================================
-def get_level_3():
-    """Fase 3: Masmorra — desafio máximo com plataformas estreitas, troca rápida e guardas velozes."""
+def get_level_4():
+    """Caverna dos Anões II: ilhas alternadas, fosso em V e escada em zigue-zague."""
+    ground_height = 60
+    ground_y = SCREEN_HEIGHT - ground_height  # y = 660 (solo da caverna)
+
+    # Nasce na entrada do desfiladeiro inicial
+    player_spawn = (80, ground_y - PLAYER_SIZE)
+
+    platforms = [
+        # --- CHÃO PRINCIPAL DA CAVERNA ---
+        Platform(0, ground_y, LEVEL_WIDTH, ground_height, world=None),
+
+        # =====================================================================
+        # ATO 1: DESFILADEIRO DE TRÊS ILHAS E ALCOVA ALTA (x = 0 até 920)
+        # =====================================================================
+        Platform(210, 560, 120, 28, world=WORLD_LIGHT),    # 1º degrau (Luz)
+        Platform(390, 470, 130, 28, world=WORLD_SHADOW),   # 2º degrau (Sombra)
+        Platform(590, 385, 130, 28, world=WORLD_LIGHT),    # 3º degrau (Luz)
+        Platform(395, 290, 125, 28, world=WORLD_LIGHT),    # Alcova alta opcional à esquerda (cristal bônus)
+        Platform(785, 450, 135, 210, world=None),          # Pilar divisor antes dos fossos
+
+        # =====================================================================
+        # ATO 2: OS FOSSOS ALTERNADOS (Ritmos de pulo diferentes separados por ilha)
+        # =====================================================================
+        # Fosso 1 (x = 920 até 1300): travessia diagonal alternada
+        Platform(995, 415, 115, 28, world=WORLD_SHADOW),   # Degrau de entrada (Sombra)
+        Platform(1155, 350, 105, 28, world=WORLD_LIGHT),   # Degrau alto (Luz)
+
+        # Ilha neutra intermediária: ponto de respiro e leitura do próximo fosso
+        Platform(1300, 490, 160, 170, world=None),
+
+        # Fosso 2 (x = 1460 até 1855): desafio em "V" (desce rente aos espinhos e sobe rápido)
+        Platform(1525, 560, 120, 28, world=WORLD_SHADOW),  # Fundo do "V" (Sombra)
+        Platform(1690, 465, 120, 28, world=WORLD_LIGHT),   # Subida do "V" (Luz)
+
+        # Ilha neutra de chegada pós-fossos
+        Platform(1855, 430, 165, 230, world=None),
+
+        # =====================================================================
+        # ATO 3: ESCADA EM ZIGUE-ZAGUE DA BIGORNA (x = 2020 até 3000)
+        # =====================================================================
+        Platform(2095, 365, 120, 28, world=WORLD_LIGHT),   # Degrau de subida (Luz)
+        Platform(2275, 435, 220, 28, world=WORLD_SHADOW),  # Plataforma larga de respiro (com anão lento!)
+        Platform(2545, 365, 115, 28, world=WORLD_LIGHT),   # Degrau direito (Luz)
+        Platform(2355, 275, 125, 28, world=WORLD_LIGHT),   # Retorno à esquerda (escudo + cristal)
+        Platform(2705, 285, 105, 28, world=WORLD_SHADOW),  # Penúltimo degrau (Sombra)
+        Platform(2805, 195, 185, 32, world=WORLD_LIGHT),   # Santuário do Portal (Luz)
+    ]
+
+    collectibles = [
+        # --- ATO 1: DESFILADEIRO E ALCOVA ---
+        LightCrystal(258, 526),        # 1º degrau (Luz)
+        DarkCrystal(443, 436),         # 2º degrau (Sombra)
+        LightCrystal(445, 256),        # alcova alta à esquerda (Luz)
+        LightCrystal(643, 351),        # 3º degrau (Luz)
+        PenumbraDust(840, 416),        # topo do pilar divisor (lê o Fosso 1)
+
+        # --- ATO 2: FOSSOS ALTERNADOS ---
+        DarkCrystal(1040, 381),        # entrada do Fosso 1 (Sombra)
+        LightCrystal(1195, 316),       # degrau alto do Fosso 1 (Luz)
+        ExtraLife(1368, 456),          # vida extra na ilha intermediária
+        DarkCrystal(1573, 526),        # fundo do "V" (Sombra)
+        LightCrystal(1738, 431),       # subida do "V" (Luz)
+        PenumbraDust(1925, 396),       # ilha de chegada pós-fossos
+
+        # --- ATO 3: ESCADA EM ZIGUE-ZAGUE ---
+        LightCrystal(2143, 331),       # degrau de subida (Luz)
+        DarkCrystal(2373, 401),        # plataforma larga de respiro (Sombra)
+        LightCrystal(2590, 331),       # degrau direito (Luz)
+        Shield(2375, 241),             # escudo no retorno à esquerda
+        LightCrystal(2430, 241),       # cristal bônus no retorno à esquerda (Luz)
+        DarkCrystal(2745, 251),        # penúltimo degrau (Sombra)
+        LightCrystal(2845, 161),       # santuário do portal (Luz)
+    ]
+
+    enemies = [
+        # --- ATO 1: ESPINHO E GUARDAS NO SOLO ---
+        Hazard(310, ground_y - 20, 50, 20, world=WORLD_SHADOW),
+        Hazard(560, ground_y - 20, 50, 20, world=WORLD_LIGHT),
+        Enemy(420, ground_y - ENEMY_SIZE, 200, 760, world=WORLD_LIGHT, speed=2),
+        Enemy(610, ground_y - ENEMY_SIZE, 200, 760, world=WORLD_SHADOW, speed=2),
+
+        # --- ATO 2: DOIS FOSSOS DE CRISTAIS INDEPENDENTES ---
+        SpikePit(920, ground_y - 20, 380, 20),                         # Fosso 1
+        SpikePit(1460, ground_y - 20, 395, 20),                        # Fosso 2
+        Hazard(1225, 350 - 20, 26, 20, world=WORLD_LIGHT),             # espinho na ponta do degrau alto
+
+        # --- ATO 3: FUNDO DA CAVERNA E GUARDA DA PLATAFORMA LARGA ---
+        Hazard(2250, ground_y - 20, 60, 20, world=WORLD_LIGHT),
+        Hazard(2560, ground_y - 20, 60, 20, world=WORLD_SHADOW),
+        Hazard(2820, ground_y - 20, 60, 20, world=WORLD_LIGHT),
+        Enemy(2180, ground_y - ENEMY_SIZE, 2040, 2950, world=WORLD_LIGHT, speed=3),
+        Enemy(2620, ground_y - ENEMY_SIZE, 2040, 2950, world=WORLD_SHADOW, speed=2),
+        # Anão lento na plataforma larga para o jogador pensar o tempo da subida
+        Enemy(2305, 435 - ENEMY_SIZE, 2285, 2475, world=WORLD_SHADOW, speed=1),
+    ]
+
+    # Portal no canto direito do Santuário Superior (topo em y = 195 -> 195 - 64 = 131)
+    portal = Portal(2915, 195 - 64)
+
+    return {
+        "name": "Caverna dos Anões II",
+        "player_spawn": player_spawn,
+        "platforms": platforms,
+        "collectibles": collectibles,
+        "enemies": enemies,
+        "portal": portal,
+    }
+
+
+# =============================================================================
+# FASE 5: MASMORRA I — MODO DIFÍCIL: PLATAFORMAS ESTREITAS, ESPINHOS AÉREOS E GUARDAS VELOZES
+# =============================================================================
+def get_level_5():
+    """Masmorra I: desafio alto com plataformas estreitas, troca rápida e guardas velozes."""
     ground_height = 60
     ground_y = SCREEN_HEIGHT - ground_height  # y = 660 (altura padrão do piso da fase)
 
@@ -400,11 +621,147 @@ def get_level_3():
         Enemy(2640, 285 - ENEMY_SIZE, 2638, 2710, world=WORLD_SHADOW, speed=1),     # guarda no 2º patamar (Sombra)
     ]
 
-    # Portal de conclusão da Fase 3 no Santuário Superior (Luz - topo em y = 205 -> 205 - 64 = 141)
+    # Portal de conclusão da Fase 5 no Santuário Superior (Luz - topo em y = 205 -> 205 - 64 = 141)
     portal = Portal(2915, 205 - 64)
 
     return {
-        "name": "Masmorra",
+        "name": "Masmorra I",
+        "player_spawn": player_spawn,
+        "platforms": platforms,
+        "collectibles": collectibles,
+        "enemies": enemies,
+        "portal": portal,
+    }
+
+
+# =============================================================================
+# FASE 6: MASMORRA II — CÂMARA DA BRUXA (DESAFIO FINAL: ROTAS ALTAS E BAIXAS)
+# =============================================================================
+def get_level_6():
+    """Masmorra II: ação intensa, muitos coletáveis em cima e embaixo e mais inimigos."""
+    ground_height = 60
+    ground_y = SCREEN_HEIGHT - ground_height  # y = 660 (piso da câmara)
+
+    # Ponto inicial no extremo esquerdo do Salão das Correntes
+    player_spawn = (70, ground_y - PLAYER_SIZE)
+
+    platforms = [
+        # --- PISO DA MASMORRA E 2 PILARES DIVISORES ---
+        Platform(0, ground_y, LEVEL_WIDTH, ground_height, world=None),
+        Platform(920, 465, 90, 195, world=None),           # Pilar 1: divide Salão e Galeria dos Fossos
+        Platform(1970, 485, 95, 175, world=None),          # Pilar 2: divide Galeria e Câmara Final
+
+        # =====================================================================
+        # ATO 1: SALÃO DAS CORRENTES (x = 0 até 920) — Rota alta + Rota baixa
+        # =====================================================================
+        Platform(150, 560, 110, 28, world=WORLD_LIGHT),    # 1º degrau (Luz)
+        Platform(320, 465, 110, 28, world=WORLD_SHADOW),   # Bifurcação (Sombra)
+
+        # Rota Alta
+        Platform(495, 375, 110, 28, world=WORLD_LIGHT),    # Passarela alta 1 (Luz)
+        Platform(670, 295, 120, 28, world=WORLD_SHADOW),   # Passarela alta 2 (Sombra - com espinho)
+
+        # Rota Baixa
+        Platform(510, 540, 130, 28, world=WORLD_SHADOW),   # Passarela baixa 1 (Sombra - com guarda)
+        Platform(710, 505, 130, 28, world=WORLD_LIGHT),    # Passarela baixa 2 (Luz)
+
+        # =====================================================================
+        # ATO 2: GALERIA DOS FOSSOS DUPLOS (x = 1010 até 1970)
+        # =====================================================================
+        # Trecho 1 (antes da ilha central)
+        Platform(1080, 385, 115, 28, world=WORLD_SHADOW),  # Rota alta 1 (Sombra)
+        Platform(1265, 305, 115, 28, world=WORLD_LIGHT),   # Rota alta 2 (Luz)
+        Platform(1155, 530, 150, 28, world=WORLD_LIGHT),   # Ponte baixa 1 (Luz - cristal extra + guarda)
+
+        # Ilha central neutra (respiro com vida extra)
+        Platform(1465, 480, 140, 180, world=None),
+
+        # Trecho 2 (após a ilha central)
+        Platform(1675, 390, 115, 28, world=WORLD_LIGHT),   # Rota alta 3 (Luz)
+        Platform(1855, 315, 115, 28, world=WORLD_SHADOW),  # Rota alta 4 (Sombra)
+        Platform(1720, 540, 160, 28, world=WORLD_SHADOW),  # Ponte baixa 2 (Sombra - cristal extra + guarda)
+
+        # =====================================================================
+        # ATO 3: CÂMARA FINAL DA BRUXA (x = 2065 até 3000)
+        # =====================================================================
+        # Degrau de retorno do chão (evita ficar preso após pegar os cristais lá embaixo)
+        Platform(2105, 555, 110, 28, world=None),
+        Platform(2135, 395, 115, 28, world=WORLD_LIGHT),   # Entrada da câmara (Luz)
+        Platform(2320, 495, 160, 28, world=WORLD_SHADOW),  # Ponte baixa com guarda (Sombra)
+        Platform(2325, 305, 120, 28, world=WORLD_SHADOW),  # Passarela alta (Sombra)
+        Platform(2525, 385, 165, 28, world=WORLD_LIGHT),   # Patamar central com guarda e escudo (Luz)
+        Platform(2555, 255, 115, 28, world=WORLD_SHADOW),  # Pico bônus superior (Sombra)
+        Platform(2755, 295, 100, 28, world=WORLD_SHADOW),  # Penúltimo degrau (Sombra)
+        Platform(2805, 195, 185, 32, world=WORLD_LIGHT),   # Santuário Final do Portal (Luz)
+    ]
+
+    collectibles = [
+        # --- ATO 1: EM CIMA E EMBAIXO ---
+        LightCrystal(193, 526),        # 1º degrau (Luz)
+        DarkCrystal(363, 431),         # bifurcação (Sombra)
+        LightCrystal(538, 341),        # rota alta 1 (Luz)
+        DarkCrystal(718, 261),         # rota alta 2 (Sombra)
+        DarkCrystal(563, 506),         # rota baixa 1 (Sombra)
+        LightCrystal(763, 471),        # rota baixa 2 (Luz)
+        LightCrystal(350, 626),        # chão do salão (recompensa de risco)
+        DarkCrystal(650, 626),         # chão do salão (recompensa de risco)
+        PenumbraDust(953, 431),        # pilar 1 (ajuda a ler a Galeria dos Fossos)
+
+        # --- ATO 2: EM CIMA E EMBAIXO ---
+        DarkCrystal(1125, 351),        # rota alta 1 (Sombra)
+        LightCrystal(1310, 271),       # rota alta 2 (Luz)
+        LightCrystal(1218, 496),       # ponte baixa 1 (Luz)
+        ExtraLife(1523, 446),          # vida extra na ilha central
+        LightCrystal(1720, 356),       # rota alta 3 (Luz)
+        DarkCrystal(1900, 281),        # rota alta 4 (Sombra)
+        DarkCrystal(1788, 506),        # ponte baixa 2 (Sombra)
+        PenumbraDust(2005, 451),       # pilar 2 (lê a Câmara Final)
+
+        # --- ATO 3: EM CIMA E EMBAIXO ---
+        LightCrystal(2180, 361),       # entrada da câmara (Luz)
+        DarkCrystal(2388, 461),        # ponte baixa (Sombra)
+        DarkCrystal(2373, 271),        # passarela alta (Sombra)
+        LightCrystal(2250, 626),       # chão da câmara (risco alto)
+        DarkCrystal(2610, 626),        # chão da câmara (risco alto)
+        Shield(2545, 351),             # escudo no patamar central
+        LightCrystal(2615, 351),       # cristal no patamar central (Luz)
+        DarkCrystal(2600, 221),        # pico bônus superior (Sombra)
+        DarkCrystal(2793, 261),        # penúltimo degrau (Sombra)
+        LightCrystal(2845, 161),       # santuário final (Luz)
+    ]
+
+    enemies = [
+        # --- ATO 1: SALÃO DAS CORRENTES (chão + rota alta + rota baixa) ---
+        Hazard(675, 295 - 20, 26, 20, world=WORLD_SHADOW),                          # espinho na ponta alta 2
+        Hazard(490, ground_y - 20, 50, 20, world=WORLD_LIGHT),
+        Enemy(240, ground_y - ENEMY_SIZE, 180, 900, world=WORLD_LIGHT, speed=3),
+        Enemy(540, ground_y - ENEMY_SIZE, 180, 900, world=WORLD_SHADOW, speed=4),
+        Enemy(760, ground_y - ENEMY_SIZE, 180, 900, world=WORLD_LIGHT, speed=3),
+        Enemy(530, 540 - ENEMY_SIZE, 515, 620, world=WORLD_SHADOW, speed=1),        # guarda da rota baixa 1
+
+        # --- ATO 2: GALERIA DOS FOSSOS DUPLOS ---
+        SpikePit(1010, ground_y - 20, 455, 20),                                     # Fosso esquerdo
+        SpikePit(1605, ground_y - 20, 365, 20),                                     # Fosso direito
+        Hazard(1345, 305 - 20, 26, 20, world=WORLD_LIGHT),                          # espinho na rota alta 2
+        Enemy(1175, 530 - ENEMY_SIZE, 1160, 1285, world=WORLD_LIGHT, speed=1),      # guarda da ponte baixa 1
+        Enemy(1740, 540 - ENEMY_SIZE, 1725, 1860, world=WORLD_SHADOW, speed=1),     # guarda da ponte baixa 2
+
+        # --- ATO 3: CÂMARA FINAL DA BRUXA (4 patrulhas no chão + 2 guardas aéreos) ---
+        Hazard(2430, ground_y - 20, 60, 20, world=WORLD_LIGHT),
+        Hazard(2740, ground_y - 20, 60, 20, world=WORLD_SHADOW),
+        Enemy(2140, ground_y - ENEMY_SIZE, 2080, 2960, world=WORLD_LIGHT, speed=4),
+        Enemy(2380, ground_y - ENEMY_SIZE, 2080, 2960, world=WORLD_SHADOW, speed=4),
+        Enemy(2620, ground_y - ENEMY_SIZE, 2080, 2960, world=WORLD_LIGHT, speed=3),
+        Enemy(2820, ground_y - ENEMY_SIZE, 2080, 2960, world=WORLD_SHADOW, speed=3),
+        Enemy(2340, 495 - ENEMY_SIZE, 2325, 2460, world=WORLD_SHADOW, speed=1),     # guarda da ponte baixa
+        Enemy(2560, 385 - ENEMY_SIZE, 2530, 2670, world=WORLD_LIGHT, speed=2),      # guarda do patamar central
+    ]
+
+    # Portal final no Santuário Superior (topo em y = 195 -> 195 - 64 = 131)
+    portal = Portal(2915, 195 - 64)
+
+    return {
+        "name": "Masmorra II",
         "player_spawn": player_spawn,
         "platforms": platforms,
         "collectibles": collectibles,

@@ -55,7 +55,7 @@ DARK_CRYSTAL_COLOR = (210, 50, 190)
 PENUMBRA_DUST_COLOR = (140, 220, 120)
 COLLECTIBLE_OUTLINE_COLOR = (0, 0, 0)   # contorno para aparecer nos dois mundos
 
-ULTIMA_FASE = 3   # última fase do jogo: passar do portal dela leva à vitória
+ULTIMA_FASE = 6   # última fase do jogo: passar do portal dela leva à vitória
 
 MAX_VIDAS = 3                          # teto de vidas
 PENUMBRA_DURATION = 10 * FPS           # duração da penumbra (10 s)
